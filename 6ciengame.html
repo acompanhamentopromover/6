@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Duelo da Homeostase: Tabuleiro de Ciências (6º Ano)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter para máxima legibilidade em projetores e celulares -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animações suaves para peões, roleta e notificações */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    .active-pawn-ring {
+      animation: pulseBorder 1.8s infinite;
+    }
+
+    @keyframes spinWheel {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(1080deg); }
+    }
+    .wheel-spinning {
+      animation: spinWheel 1.1s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+    }
+
+    /* Confetes leves para o pódio */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confettiFall 2.8s ease-in infinite;
+    }
+
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col selection:bg-teal-200">
+
+  <!-- Contêiner Principal da Aplicação -->
+  <div id="app" class="flex-1 flex flex-col w-full max-w-[1600px] mx-auto"></div>
+
+  <!-- Toast de Feedback Rápido (Substitui qualquer alert) -->
+  <div id="toast-container" class="fixed top-16 md:top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- Contêiner de Modais (Roleta Bônus, Confirmações, Nova Questão, Adicionar Equipe) -->
+  <div id="modal-root"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. BIBLIOTECA DE ÍCONES SVG TEMÁTICOS E PALETA DE CORES
+     * ============================================================================
+     */
+    const TEAM_COLORS = [
+      { id: 'teal', name: 'Verde-Água', hex: '#0d9488', bg: 'bg-teal-600', light: 'bg-teal-50', text: 'text-teal-700', border: 'border-teal-500' },
+      { id: 'indigo', name: 'Índigo', hex: '#4f46e5', bg: 'bg-indigo-600', light: 'bg-indigo-50', text: 'text-indigo-700', border: 'border-indigo-500' },
+      { id: 'rose', name: 'Carmim', hex: '#e11d48', bg: 'bg-rose-600', light: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-500' },
+      { id: 'amber', name: 'Âmbar', hex: '#d97706', bg: 'bg-amber-600', light: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-500' },
+      { id: 'emerald', name: 'Esmeralda', hex: '#059669', bg: 'bg-emerald-600', light: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-500' },
+      { id: 'purple', name: 'Roxo', hex: '#7c3aed', bg: 'bg-purple-600', light: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-500' },
+      { id: 'sky', name: 'Azul-Céu', hex: '#0284c7', bg: 'bg-sky-600', light: 'bg-sky-50', text: 'text-sky-700', border: 'border-sky-500' },
+      { id: 'orange', name: 'Laranja', hex: '#ea580c', bg: 'bg-orange-600', light: 'bg-orange-50', text: 'text-orange-700', border: 'border-orange-500' }
+    ];
+
+    const TEAM_ICONS = {
+      hipofise: {
+        label: 'Hipófise',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 3v5"/><path d="M8 8c-2.5 0-4 2-4 4.5S6 17 8.5 17c1.8 0 3-1 3.5-2.5.5 1.5 1.7 2.5 3.5 2.5 2.5 0 4.5-2 4.5-4.5S18.5 8 16 8c-1.5 0-2.8.8-4 2-1.2-1.2-2.5-2-4-2z"/></svg>`
+      },
+      neuronio: {
+        label: 'Neurônio',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V3M9.5 9.5 5 5M14.5 9.5 19 5M9.5 14.5 5 19M14.5 14.5 19 19M12 15.5V21M8.5 12H3M15.5 12H21"/></svg>`
+      },
+      coracao: {
+        label: 'Coração',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`
+      },
+      escudo: {
+        label: 'Escudo',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`
+      },
+      raio: {
+        label: 'Raio',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+      },
+      estrela: {
+        label: 'Estrela',
+        svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. BANCO DE 20 QUESTÕES PRÉ-CARREGADAS (6º ANO — CAPÍTULO 12)
+     * ============================================================================
+     */
+    const INITIAL_QUESTIONS = [
+      {
+        id: 'q1',
+        topic: 'Sistema Endócrino',
+        stem: 'Após uma refeição rica em carboidratos, a taxa de glicose no sangue eleva-se temporariamente. Para restabelecer o equilíbrio interno (homeostase), uma glândula endócrina libera um hormônio que permite a entrada da glicose nas células, reduzindo sua concentração sanguínea. A glândula e o hormônio responsáveis por essa resposta são, respectivamente:',
+        options: ['tireoide e adrenalina.', 'pâncreas e insulina.', 'hipófise e testosterona.', 'suprarrenal e glucagon.'],
+        correct: 1,
+        explanation: 'Após a alimentação, o pâncreas secreta insulina para colocar a glicose dentro das células e baixar a glicemia (em jejum, ele libera glucagon para elevar).'
+      },
+      {
+        id: 'q2',
+        topic: 'Sistema Endócrino',
+        stem: 'Um estudante apresentou crescimento estatural bem abaixo do esperado para sua idade. Após exames clínicos, o médico endocrinologista identificou deficiência na produção do hormônio somatotropina (GH), secretado pela chamada "glândula-mestra" localizada na base do encéfalo. Essa glândula é a:',
+        options: ['hipófise.', 'tireoide.', 'suprarrenal.', 'glândula sudorípara.'],
+        correct: 0,
+        explanation: 'A hipófise fica na base do encéfalo, produz o hormônio do crescimento (GH) e controla várias outras glândulas do corpo.'
+      },
+      {
+        id: 'q3',
+        topic: 'Integração Nervoso-Endócrina',
+        stem: 'Ao caminhar por uma rua pouco iluminada, um pedestre ouve um latido alto bem próximo (captado pela audição) e imediatamente sente o coração acelerar, a respiração ficar mais rápida e os músculos tensos para correr. Essa reação integrada ocorre porque o sistema nervoso aciona as glândulas suprarrenais, que lançam no sangue o hormônio:',
+        options: ['insulina.', 'progesterona.', 'adrenalina.', 'tiroxina.'],
+        correct: 2,
+        explanation: 'Em situações de perigo ou alerta, o sistema nervoso estimula as glândulas suprarrenais a liberarem adrenalina no sangue.'
+      },
+      {
+        id: 'q4',
+        topic: 'Integração Nervoso-Endócrina',
+        stem: 'Comparando o modo como o sistema nervoso e o sistema endócrino coordenam as funções do corpo humano, assinale a alternativa que diferencia corretamente ambos os sistemas:',
+        options: [
+          'O sistema nervoso envia hormônios lentos pelo sangue, enquanto o sistema endócrino transmite impulsos elétricos instantâneos pelos nervos.',
+          'O sistema nervoso promove respostas rápidas e de curta duração por meio de impulsos nervosos, enquanto o sistema endócrino atua de forma mais lenta e prolongada por meio de hormônios na corrente sanguínea.',
+          'Os dois sistemas atuam de forma totalmente isolada, sem nenhuma estrutura cerebral que faça ligação entre eles.',
+          'Apenas o sistema endócrino participa da regulação do organismo durante a puberdade e o crescimento.'
+        ],
+        correct: 1,
+        explanation: 'O sistema nervoso é rápido e de curta duração (impulsos nos neurônios); o endócrino é mais lento e duradouro (hormônios no sangue), conectados pelo hipotálamo.'
+      },
+      {
+        id: 'q5',
+        topic: 'Sistema Endócrino',
+        stem: 'Durante a puberdade, adolescentes passam por intensas transformações corporais, como o engrossamento da voz e aumento de massa muscular nos meninos, e o desenvolvimento das mamas e início do ciclo menstrual nas meninas. Essas mudanças são desencadeadas pelo estímulo da hipófise sobre as gônadas, que passam a produzir em maior quantidade, respectivamente:',
+        options: [
+          'testosterona (nos testículos) e estrogênio/progesterona (nos ovários).',
+          'insulina (nos testículos) e adrenalina (nos ovários).',
+          'tiroxina (nos ovários) e glucagon (nos testículos).',
+          'adrenalina (na tireoide) e GH (no pâncreas).'
+        ],
+        correct: 0,
+        explanation: 'Os testículos produzem testosterona e os ovários produzem estrogênio e progesterona, determinando as características sexuais secundárias.'
+      },
+      {
+        id: 'q6',
+        topic: 'Drogas Psicoativas',
+        stem: 'Sobre a classificação das drogas psicoativas no Sistema Nervoso Central (Grupo I: Lentifica o SNC; Grupo II: Acelera o SNC; Grupo III: Causa alucinações), assinale a alternativa que associa corretamente um exemplo real a cada grupo (I, II e III, respectivamente):',
+        options: ['nicotina, álcool e calmante.', 'álcool, nicotina e LSD.', 'LSD, álcool e nicotina.', 'cafeína, calmante e álcool.'],
+        correct: 1,
+        explanation: 'Álcool é depressor (lentifica), nicotina é estimulante (acelera) e LSD é perturbador/alucinógeno (distorce a percepção).'
+      },
+      {
+        id: 'q7',
+        topic: 'Drogas Psicoativas',
+        stem: 'A legislação brasileira proíbe rigorosamente dirigir sob o efeito de bebidas alcoólicas (Lei Seca). Do ponto de vista fisiológico, o álcool torna a direção veicular extremamente perigosa porque atua como uma droga depressora do SNC, provocando:',
+        options: [
+          'aumento imediato da precisão visual e redução do tempo de reação muscular.',
+          'lentificação dos reflexos, perda de coordenação motora (ação sobre o cerebelo), sonolência e redução da capacidade de julgamento.',
+          'aceleração extrema da atenção e melhoria na percepção de distâncias.',
+          'fortalecimento permanente dos neurônios motores da medula espinal.'
+        ],
+        correct: 1,
+        explanation: 'Por ser depressor do SNC, o álcool reduz a atenção, afeta o cerebelo (equilíbrio e coordenação) e deixa os reflexos mais lentos.'
+      },
+      {
+        id: 'q8',
+        topic: 'Drogas Lícitas',
+        stem: 'Embora o cigarro industrializado e as bebidas alcoólicas sejam comercializados legalmente para adultos (drogas lícitas), campanhas de saúde pública alertam que seu consumo oferece sérios riscos, principalmente na adolescência, porque:',
+        options: [
+          'substâncias lícitas não interferem nas sinapses nervosas nem causam dependência química.',
+          'o fato de serem legalizadas não elimina sua toxicidade: a nicotina causa forte dependência e doenças cardiorrespiratórias, e o álcool prejudica o cérebro em desenvolvimento e o fígado.',
+          'apenas as drogas ilícitas provocam alterações de comportamento ou danos físicos no organismo.',
+          'o organismo adolescente elimina a nicotina e o etanol sem absorvê-los na corrente sanguínea.'
+        ],
+        correct: 1,
+        explanation: 'Ser droga lícita significa apenas permissão legal para adultos, mas nicotina e álcool causam dependência química e danos graves aos órgãos.'
+      },
+      {
+        id: 'q9',
+        topic: 'Consequências do Abuso',
+        stem: 'Uma pessoa que faz uso frequente de determinada substância psicoativa percebe que a dose inicial já não produz o mesmo efeito de antes, passando a consumir quantidades cada vez maiores; quando tenta interromper o uso bruscamente, sofre tremores, sudorese, ansiedade intensa e mal-estar físico. Esses dois fenômenos clínicos são denominados, respectivamente:',
+        options: [
+          'homeostase hormonal e imunização ativa.',
+          'tolerância e síndrome de abstinência.',
+          'sinapse elétrica e reflexo patelar.',
+          'automedicação e resistência bacteriana.'
+        ],
+        correct: 1,
+        explanation: 'Tolerância é a necessidade de doses cada vez maiores para o mesmo efeito; síndrome de abstinência é o conjunto de sintomas físicos e mentais na falta da droga.'
+      },
+      {
+        id: 'q10',
+        topic: 'Drogas Lícitas',
+        stem: 'O tabagismo (consumo de cigarros convencionais ou eletrônicos com nicotina) está associado a graves doenças crônicas. Além da dependência química causada pela nicotina no cérebro, a inalação da fumaça tóxica prejudica diretamente o sistema respiratório e cardiovascular ao:',
+        options: [
+          'aumentar a capacidade dos alvéolos pulmonares de absorver gás oxigênio puro.',
+          'danificar os cílios das vias aéreas, destruir alvéolos (enfisema pulmonar), elevar o risco de câncer de pulmão e favorecer o entupimento de artérias.',
+          'estimular a produção saudável de insulina pelas células do pâncreas.',
+          'impedir a entrada de bactérias e vírus nos brônquios e pulmões.'
+        ],
+        correct: 1,
+        explanation: 'As substâncias tóxicas da fumaça destroem os cílios respiratórios e os alvéolos (enfisema), além de causar câncer e problemas cardíacos.'
+      },
+      {
+        id: 'q11',
+        topic: 'Prevenção',
+        stem: 'Nas ações educativas de prevenção ao uso de drogas voltadas a crianças e adolescentes, especialistas em saúde pública destacam como fatores de proteção mais eficazes:',
+        options: [
+          'o isolamento social completo e a proibição de qualquer atividade esportiva ou cultural.',
+          'o acesso à informação científica clara, o diálogo aberto na família e na escola, o fortalecimento da autoestima e a participação em esportes e lazer saudável.',
+          'a substituição de refeições equilibradas por suplementos estimulantes sem orientação profissional.',
+          'o incentivo à experimentação precoce de bebidas alcoólicas em ambiente doméstico.'
+        ],
+        correct: 1,
+        explanation: 'Prevenir envolve informação científica, diálogo aberto na família e na escola, autoestima e hábitos saudáveis (esporte, cultura e lazer).'
+      },
+      {
+        id: 'q12',
+        topic: 'Qualidade de Vida',
+        stem: 'De acordo com a Organização Mundial da Saúde (OMS), o conceito de qualidade de vida e saúde integral não se limita apenas à ausência de doenças físicas, envolvendo também o equilíbrio entre:',
+        options: [
+          'bem-estar físico, mental e emocional, relações sociais saudáveis, sono adequado e hábitos preventivos.',
+          'consumo diário de analgésicos para evitar qualquer sensação de cansaço muscular.',
+          'exclusão total de atividades de lazer para dedicar-se exclusivamente às telas digitais.',
+          'ingestão elevada de açúcar e cafeína para manter o sistema nervoso constantemente acelerado.'
+        ],
+        correct: 0,
+        explanation: 'Saúde integral significa bem-estar físico, mental e emocional aliado a sono reparador, alimentação equilibrada e bons vínculos sociais.'
+      },
+      {
+        id: 'q13',
+        topic: 'Medicamentos',
+        stem: 'Antes de um novo medicamento ser aprovado para venda nas farmácias, ele passa por anos de pesquisa científica em laboratório e por rigorosas fases de testes clínicos em humanos. Essa etapa regulatória é indispensável para:',
+        options: [
+          'garantir que o medicamento possa ser utilizado por qualquer pessoa sem necessidade de leitura da bula ou dose controlada.',
+          'comprovar a eficácia terapêutica da substância e avaliar seus possíveis efeitos colaterais e doses seguras antes do uso pela população.',
+          'transformar medicamentos controlados em alimentos comuns comercializados sem fiscalização.',
+          'eliminar a necessidade de atuação de médicos e farmacêuticos no acompanhamento de pacientes.'
+        ],
+        correct: 1,
+        explanation: 'Os testes pré-clínicos e ensaios clínicos comprovam se o remédio funciona (eficácia) e qual é a dose segura antes de ir às farmácias.'
+      },
+      {
+        id: 'q14',
+        topic: 'Medicamentos',
+        stem: 'Um paciente com dor de garganta decidiu tomar por conta própria sobras de um antibiótico guardado em casa, interrompendo o uso após dois dias assim que os sintomas diminuíram. Essa prática de automedicação representa um grave risco à saúde individual e coletiva porque:',
+        options: [
+          'fortalece o sistema imunológico contra todos os tipos de vírus respiratórios.',
+          'pode causar intoxicação, mascarar o diagnóstico correto e selecionar bactérias resistentes ao medicamento, tornando futuras infecções mais difíceis de tratar.',
+          'converte automaticamente o antibiótico em um hormônio regulador da tireoide.',
+          'elimina todas as bactérias benéficas do ambiente aquático ao ser ingerido.'
+        ],
+        correct: 1,
+        explanation: 'A automedicação e o uso incorreto de antibióticos causam intoxicação, escondem sintomas e geram bactérias resistentes.'
+      },
+      {
+        id: 'q15',
+        topic: 'Medicamentos e Ambiente',
+        stem: 'Além dos cuidados no consumo, o destino dado aos medicamentos vencidos ou sem uso tem forte impacto ambiental. Quando comprimidos ou xaropes são jogados no vaso sanitário, na pia ou no lixo doméstico comum, ocorre:',
+        options: [
+          'a purificação imediata da água dos rios pela ação desinfetante dos fármacos.',
+          'a contaminação do solo e dos lençóis freáticos e rios, pois as estações convencionais de esgoto não removem totalmente compostos químicos e hormônios, afetando a fauna aquática.',
+          'a transformação automática dos remédios em adubo orgânico rico em nutrientes.',
+          'a neutralização completa de todas as substâncias tóxicas pelo contato com a água da chuva.'
+        ],
+        correct: 1,
+        explanation: 'O esgoto comum não filtra totalmente remédios e hormônios, contaminando rios, lençóis freáticos e solos; descarte sempre em pontos de coleta.'
+      },
+      {
+        id: 'q16',
+        topic: 'Sistema Endócrino',
+        stem: 'Qual glândula endócrina localizada no pescoço produz os hormônios tiroxina (T3 e T4), responsáveis por controlar a velocidade do metabolismo celular, além da calcitonina?',
+        options: ['Hipófise.', 'Tireoide.', 'Pâncreas.', 'Suprarrenal.'],
+        correct: 1,
+        explanation: 'A tireoide fica no pescoço, regula o gasto de energia do corpo (T3 e T4) e ajuda a fixar cálcio nos ossos (calcitonina).'
+      },
+      {
+        id: 'q17',
+        topic: 'Integração Nervoso-Endócrina',
+        stem: 'Qual estrutura localizada no encéfalo funciona como a principal ponte de ligação entre o sistema nervoso e o sistema endócrino, comandando a glândula hipófise?',
+        options: ['Cerebelo.', 'Medula espinal.', 'Hipotálamo.', 'Nervo óptico.'],
+        correct: 2,
+        explanation: 'O hipotálamo recebe informações do sistema nervoso e envia comandos diretos à hipófise para regular as glândulas.'
+      },
+      {
+        id: 'q18',
+        topic: 'Sistema Endócrino',
+        stem: 'Quando uma pessoa fica muitas horas sem comer (jejum) e a taxa de glicose no sangue cai, qual hormônio o pâncreas libera para elevar novamente a glicemia?',
+        options: ['Insulina.', 'Glucagon.', 'Melatonina.', 'Calcitonina.'],
+        correct: 1,
+        explanation: 'Insulina e glucagon têm ações opostas: a insulina baixa a glicose após comer, e o glucagon eleva a glicose no jejum.'
+      },
+      {
+        id: 'q19',
+        topic: 'Drogas Psicoativas',
+        stem: 'Substâncias como a maconha (THC), o LSD e certos cogumelos alteram o funcionamento dos sentidos, distorcendo a percepção de tempo, espaço e imagens. Por esse efeito, são classificadas como drogas:',
+        options: ['depressoras.', 'estimulantes.', 'perturbadoras (alucinógenas).', 'antibióticas.'],
+        correct: 2,
+        explanation: 'As drogas perturbadoras não apenas aceleram ou lentificam o cérebro, mas modificam e distorcem a percepção sensorial.'
+      },
+      {
+        id: 'q20',
+        topic: 'Medicamentos e Ambiente',
+        stem: 'Qual é a atitude ambientalmente correta e segura para descartar cartelas de comprimidos vencidos ou frascos de remédios que sobraram em casa?',
+        options: [
+          'Jogar no vaso sanitário e dar descarga.',
+          'Despejar na pia da cozinha com água corrente.',
+          'Entregar em pontos de coleta específicos em farmácias ou postos de saúde.',
+          'Enterrar no quintal para virar adubo.'
+        ],
+        correct: 2,
+        explanation: 'Farmácias e unidades de saúde possuem coletores próprios que dão destinação química segura aos medicamentos vencidos.'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. MOTOR DE ÁUDIO (WEB AUDIO API — SEM ARQUIVOS EXTERNOS)
+     * ============================================================================
+     */
+    const SoundFX = (() => {
+      let ctx = null;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.12, delay = 0) {
+        try {
+          const audio = getCtx();
+          if (!audio) return;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audio.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, audio.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(audio.currentTime + delay);
+          osc.stop(audio.currentTime + delay + duration);
+        } catch (e) {
+          // Ignora caso o navegador bloqueie áudio
+        }
+      }
+
+      return {
+        tick: () => playTone(880, 'sine', 0.06, 0.05),
+        urgentTick: () => playTone(1046, 'triangle', 0.09, 0.1),
+        alarm20s: () => {
+          playTone(587.33, 'triangle', 0.18, 0.16, 0);
+          playTone(440, 'triangle', 0.35, 0.18, 0.18);
+        },
+        warn5m: () => {
+          playTone(659.25, 'sine', 0.2, 0.14, 0);
+          playTone(880, 'sine', 0.3, 0.14, 0.22);
+        },
+        gameOver: () => {
+          playTone(523.25, 'triangle', 0.2, 0.16, 0);
+          playTone(659.25, 'triangle', 0.2, 0.16, 0.2);
+          playTone(783.99, 'triangle', 0.2, 0.16, 0.4);
+          playTone(1046.5, 'triangle', 0.45, 0.18, 0.6);
+        },
+        correct: () => {
+          playTone(523.25, 'sine', 0.14, 0.14, 0);
+          playTone(659.25, 'sine', 0.14, 0.14, 0.12);
+          playTone(783.99, 'sine', 0.28, 0.16, 0.24);
+        },
+        wrong: () => {
+          playTone(311.13, 'sawtooth', 0.18, 0.1, 0);
+          playTone(261.63, 'sawtooth', 0.3, 0.1, 0.18);
+        },
+        spinTick: () => playTone(740, 'sine', 0.04, 0.06),
+        bonusWin: () => {
+          playTone(587.33, 'sine', 0.12, 0.14, 0);
+          playTone(880, 'sine', 0.28, 0.16, 0.12);
+        }
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * 4. GERENCIAMENTO DE ESTADO E PERSISTÊNCIA (LOCALSTORAGE)
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'duelo_homeostase_6ano_v1';
+
+    function generateSpecialTiles(size) {
+      if (size === 12) {
+        return { 3: 'impulso', 5: 'hipotalamo', 8: 'impulso', 10: 'hipotalamo' };
+      }
+      if (size === 20) {
+        return { 3: 'impulso', 5: 'hipotalamo', 8: 'impulso', 11: 'hipotalamo', 14: 'impulso', 16: 'hipotalamo', 18: 'impulso' };
+      }
+      // Padrão 15 casas
+      return { 3: 'impulso', 5: 'hipotalamo', 9: 'impulso', 11: 'hipotalamo', 13: 'impulso' };
+    }
+
+    function createDefaultTeams() {
+      return [
+        { id: 't1', name: 'Equipe Hipófise', colorIdx: 0, icon: 'hipofise', pos: 0, hits: 0 },
+        { id: 't2', name: 'Equipe Neurônio', colorIdx: 1, icon: 'neuronio', pos: 0, hits: 0 },
+        { id: 't3', name: 'Equipe Adrenalina', colorIdx: 2, icon: 'raio', pos: 0, hits: 0 }
+      ];
+    }
+
+    function getDefaultState() {
+      return {
+        view: 'setup', // 'setup' | 'game' | 'podium'
+        mobileTab: 'question', // 'board' | 'question' | 'teams'
+        boardSize: 15,
+        initialMinutes: 40,
+        timeRemaining: 40 * 60,
+        timerRunning: false,
+        fiveMinWarned: false,
+        teams: createDefaultTeams(),
+        activeTeamIdx: 0,
+        specialTiles: generateSpecialTiles(15),
+        usedQuestionIds: [],
+        currentQuestionId: null,
+        selectedOption: null,
+        isRevealed: false,
+        isRebound: false,
+        customQuestions: []
+      };
+    }
+
+    let state = loadState();
+    let globalInterval = null;
+    let consultInterval = null;
+    let consultSeconds = 20;
+    let consultRunning = false;
+    let consultExpired = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        // Ao recarregar a página, mantém tudo salvo mas deixa o cronômetro pausado para o professor retomar
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          timerRunning: false
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignora erro de quota
+      }
+    }
+
+    function getAllQuestions() {
+      return [...INITIAL_QUESTIONS, ...(state.customQuestions || [])];
+    }
+
+    function getCurrentQuestion() {
+      if (!state.currentQuestionId) return null;
+      return getAllQuestions().find(q => q.id === state.currentQuestionId) || null;
+    }
+
+    /**
+     * ============================================================================
+     * 5. UTILITÁRIOS DE INTERFACE (TOASTS, FORMATAÇÃO, MODAIS)
+     * ============================================================================
+     */
+    function formatTime(secs) {
+      const s = Math.max(0, Math.floor(secs));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        danger: 'bg-rose-600 text-white border-rose-500'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-xl shadow-lg border text-sm font-bold text-center animate-pop ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openConfirmModal({ title, message, confirmText = 'Confirmar', confirmColor = 'bg-rose-600 hover:bg-rose-700', onConfirm }) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-pop">
+          <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">${title}</h3>
+            <p class="text-sm text-slate-600 mb-6 leading-relaxed">${message}</p>
+            <div class="flex justify-end gap-3">
+              <button id="modal-cancel" class="px-4 py-2.5 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+              <button id="modal-confirm" class="px-5 py-2.5 rounded-xl font-bold text-white ${confirmColor} shadow-sm transition">${confirmText}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-cancel').onclick = closeModal;
+      document.getElementById('modal-confirm').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 6. CONTROLE DOS CRONÔMETROS (GLOBAL 40:00 E CONSULTA 20S)
+     * ============================================================================
+     */
+    function startGlobalTimer() {
+      if (globalInterval) clearInterval(globalInterval);
+      state.timerRunning = true;
+      saveState();
+      globalInterval = setInterval(() => {
+        if (!state.timerRunning || state.view !== 'game') {
+          clearInterval(globalInterval);
+          return;
+        }
+        if (state.timeRemaining > 0) {
+          state.timeRemaining--;
+          // Alerta aos 5 minutos
+          if (state.timeRemaining === 300 && !state.fiveMinWarned) {
+            state.fiveMinWarned = true;
+            SoundFX.warn5m();
+            showToast('⏰ Atenção: Restam 5 minutos de partida!', 'warning');
+          }
+          // Fim do tempo
+          if (state.timeRemaining === 0) {
+            state.timerRunning = false;
+            clearInterval(globalInterval);
+            SoundFX.gameOver();
+            showToast('🏁 Tempo esgotado! Abrindo o Pódio Final...', 'info');
+            state.view = 'podium';
+            saveState();
+            render();
+            return;
+          }
+          saveState();
+          updateTimerDOM();
+        }
+      }, 1000);
+    }
+
+    function toggleGlobalTimer() {
+      if (state.timerRunning) {
+        state.timerRunning = false;
+        if (globalInterval) clearInterval(globalInterval);
+        saveState();
+        render();
+      } else {
+        startGlobalTimer();
+        render();
+      }
+    }
+
+    function resetGlobalTimer() {
+      openConfirmModal({
+        title: 'Reiniciar Cronômetro da Partida?',
+        message: `O tempo voltará para ${String(state.initialMinutes).padStart(2, '0')}:00.`,
+        confirmText: 'Reiniciar Tempo',
+        confirmColor: 'bg-indigo-600 hover:bg-indigo-700',
+        onConfirm: () => {
+          if (globalInterval) clearInterval(globalInterval);
+          state.timeRemaining = state.initialMinutes * 60;
+          state.timerRunning = false;
+          state.fiveMinWarned = false;
+          saveState();
+          render();
+          showToast('Cronômetro reiniciado.', 'info');
+        }
+      });
+    }
+
+    function updateTimerDOM() {
+      const formatted = formatTime(state.timeRemaining);
+      const isLow = state.timeRemaining <= 300;
+      document.querySelectorAll('[data-global-timer]').forEach(el => {
+        el.textContent = formatted;
+        if (isLow) {
+          el.classList.add('text-rose-400', 'animate-pulse');
+        } else {
+          el.classList.remove('text-rose-400', 'animate-pulse');
+        }
+      });
+    }
+
+    function stopConsultTimer(resetValue = false) {
+      if (consultInterval) clearInterval(consultInterval);
+      consultRunning = false;
+      if (resetValue) {
+        consultSeconds = 20;
+        consultExpired = false;
+      }
+    }
+
+    function startConsultTimer() {
+      // No celular, alterna automaticamente para a aba da questão para visibilidade imediata
+      if (window.innerWidth < 768 && state.mobileTab !== 'question') {
+        state.mobileTab = 'question';
+        render();
+      }
+      stopConsultTimer(true);
+      consultRunning = true;
+      SoundFX.tick();
+      updateConsultDOM();
+
+      consultInterval = setInterval(() => {
+        if (!consultRunning) {
+          clearInterval(consultInterval);
+          return;
+        }
+        consultSeconds--;
+        if (consultSeconds > 0 && consultSeconds <= 3) {
+          SoundFX.urgentTick();
+        } else if (consultSeconds > 3) {
+          SoundFX.tick();
+        }
+
+        if (consultSeconds <= 0) {
+          consultSeconds = 0;
+          consultRunning = false;
+          consultExpired = true;
+          clearInterval(consultInterval);
+          SoundFX.alarm20s();
+          showToast('⏱️ Tempo esgotado! Fechem as apostilas!', 'danger');
+        }
+        updateConsultDOM();
+      }, 1000);
+    }
+
+    function updateConsultDOM() {
+      const bar = document.getElementById('consult-bar');
+      const label = document.getElementById('consult-label');
+      const banner = document.getElementById('consult-expired-banner');
+      if (bar) {
+        const pct = (consultSeconds / 20) * 100;
+        bar.style.width = `${pct}%`;
+        bar.className = `h-full transition-all duration-300 rounded-full ${
+          consultSeconds <= 5 ? 'bg-rose-500' : consultSeconds <= 10 ? 'bg-amber-500' : 'bg-teal-500'
+        }`;
+      }
+      if (label) {
+        label.textContent = consultRunning ? `${consultSeconds}s` : consultExpired ? '0s' : '20s';
+      }
+      if (banner) {
+        if (consultExpired) {
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. LÓGICA DO JOGO, QUESTÕES, CASAS ESPECIAIS E ROLETA BÔNUS
+     * ============================================================================
+     */
+    function drawNextQuestion() {
+      stopConsultTimer(true);
+      const all = getAllQuestions();
+      let available = all.filter(q => !state.usedQuestionIds.includes(q.id));
+
+      if (available.length === 0) {
+        // Reinicia ciclo se todas já foram usadas
+        state.usedQuestionIds = [];
+        available = all;
+        showToast('Todas as questões foram usadas! Reiniciando o baralho.', 'info');
+      }
+
+      const randomIdx = Math.floor(Math.random() * available.length);
+      const chosen = available[randomIdx];
+      state.currentQuestionId = chosen.id;
+      state.usedQuestionIds.push(chosen.id);
+      state.selectedOption = null;
+      state.isRevealed = false;
+      state.isRebound = false;
+      saveState();
+      render();
+    }
+
+    function selectOption(idx) {
+      if (state.isRevealed) return;
+      state.selectedOption = idx;
+      saveState();
+      render();
+    }
+
+    function revealAnswer() {
+      if (!state.currentQuestionId) return;
+      stopConsultTimer(false);
+      state.isRevealed = true;
+      const q = getCurrentQuestion();
+      if (state.selectedOption !== null) {
+        if (state.selectedOption === q.correct) {
+          SoundFX.correct();
+        } else {
+          SoundFX.wrong();
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function handleCorrectAnswer() {
+      const team = state.teams[state.activeTeamIdx];
+      if (!team) return;
+
+      stopConsultTimer(true);
+      SoundFX.correct();
+
+      // Incrementa acertos e avança +1 casa base
+      team.hits += 1;
+      team.pos = Math.min(state.boardSize, team.pos + 1);
+
+      // Verifica vitória imediata
+      if (team.pos >= state.boardSize) {
+        saveState();
+        render();
+        setTimeout(() => {
+          SoundFX.gameOver();
+          state.view = 'podium';
+          saveState();
+          render();
+        }, 650);
+        return;
+      }
+
+      // Verifica casa especial "Impulso Nervoso" (+1 casa automática)
+      const landedSpecial = state.specialTiles[team.pos];
+      if (landedSpecial === 'impulso') {
+        team.pos = Math.min(state.boardSize, team.pos + 1);
+        showToast(`⚡ Impulso Nervoso! ${team.name} ganhou +1 casa bônus automática!`, 'success');
+        if (team.pos >= state.boardSize) {
+          saveState();
+          render();
+          setTimeout(() => {
+            SoundFX.gameOver();
+            state.view = 'podium';
+            saveState();
+            render();
+          }, 700);
+          return;
+        }
+      }
+
+      saveState();
+      render();
+
+      // Abre o modal da Roleta Bônus (tanto pelo acerto quanto pela Ponte do Hipotálamo)
+      openBonusRouletteModal(team, landedSpecial === 'hipotalamo');
+    }
+
+    function handleWrongRebound() {
+      if (state.teams.length < 2) return;
+      stopConsultTimer(false);
+      SoundFX.wrong();
+
+      const prevTeam = state.teams[state.activeTeamIdx];
+      state.activeTeamIdx = (state.activeTeamIdx + 1) % state.teams.length;
+      const nextTeam = state.teams[state.activeTeamIdx];
+
+      // Limpa o palpite anterior sem revelar o gabarito para o rebote
+      state.selectedOption = null;
+      state.isRevealed = false;
+      state.isRebound = true;
+
+      saveState();
+      render();
+      showToast(`🔄 Rebote! ${prevTeam.name} errou — vez de ${nextTeam.name}!`, 'warning');
+    }
+
+    function skipQuestion() {
+      drawNextQuestion();
+      showToast('Questão pulada. Nova pergunta sorteada!', 'info');
+    }
+
+    function advanceTurnAfterRound() {
+      state.activeTeamIdx = (state.activeTeamIdx + 1) % state.teams.length;
+      state.currentQuestionId = null;
+      state.selectedOption = null;
+      state.isRevealed = false;
+      state.isRebound = false;
+      saveState();
+      render();
+    }
+
+    function openBonusRouletteModal(team, fromHypothalamus = false) {
+      const outcomes = [
+        {
+          id: 'extra_step',
+          title: '+1 Casa Extra!',
+          desc: 'Sinapse turbinada! A equipe avança mais 1 casa no tabuleiro.',
+          badge: 'BÔNUS DE AVANÇO',
+          color: 'text-emerald-600 bg-emerald-50 border-emerald-200'
+        },
+        {
+          id: 'push_back',
+          title: 'Recuar 1 Casa de um Rival!',
+          desc: 'Inibição sináptica! Escolha uma equipe adversária para voltar 1 casa.',
+          badge: 'AÇÃO ESTRATÉGICA',
+          color: 'text-rose-600 bg-rose-50 border-rose-200'
+        },
+        {
+          id: 'normal',
+          title: 'Avanço Normal (Homeostase)',
+          desc: 'Equilíbrio mantido! A equipe permanece na casa conquistada.',
+          badge: 'EQUILÍBRIO',
+          color: 'text-indigo-600 bg-indigo-50 border-indigo-200'
+        }
+      ];
+
+      const chosen = outcomes[Math.floor(Math.random() * outcomes.length)];
+      const rivals = state.teams.filter(t => t.id !== team.id);
+      const canPushBack = rivals.some(r => r.pos > 0);
+
+      // Se sorteou recuar rival mas todos estão na casa 0, converte em +1 Casa Extra
+      const effectiveOutcome = (chosen.id === 'push_back' && !canPushBack) ? outcomes[0] : chosen;
+
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-pop">
+          <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 mb-2">
+              ${fromHypothalamus ? '🧠 Ponte do Hipotálamo + Roleta!' : '🎯 Roleta Bônus da Rodada'}
+            </div>
+            <h3 class="text-xl font-black text-slate-900 mb-1">${team.name}</h3>
+            <p class="text-xs text-slate-500 mb-5">Gire a roleta para definir o efeito bônus da rodada</p>
+
+            <!-- Roleta Visual SVG -->
+            <div class="relative w-44 h-44 mx-auto mb-5 flex items-center justify-center">
+              <!-- Ponteiro superior -->
+              <div class="absolute -top-2 z-20 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[16px] border-t-slate-900"></div>
+              <svg id="bonus-wheel-svg" viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                <circle cx="50" cy="50" r="48" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                <!-- Fatia 1: Verde (+1 Casa) -->
+                <path d="M50,50 L50,2 A48,48 0 0,1 91.57,74 Z" fill="#10b981"/>
+                <!-- Fatia 2: Rosa (Recuar Rival) -->
+                <path d="M50,50 L91.57,74 A48,48 0 0,1 8.43,74 Z" fill="#f43f5e"/>
+                <!-- Fatia 3: Índigo (Normal) -->
+                <path d="M50,50 L8.43,74 A48,48 0 0,1 50,2 Z" fill="#6366f1"/>
+                <circle cx="50" cy="50" r="12" fill="#0f172a"/>
+                <circle cx="50" cy="50" r="5" fill="#ffffff"/>
+              </svg>
+            </div>
+
+            <!-- Botão Girar / Resultado -->
+            <div id="roulette-action-area">
+              <button id="btn-spin-wheel" class="w-full py-3.5 px-6 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-slate-950 font-black text-base shadow-md transition">
+                🎲 GIRAR ROLETA AGORA
+              </button>
+            </div>
+
+            <div id="roulette-result-area" class="hidden animate-pop">
+              <div class="p-4 rounded-2xl border-2 ${effectiveOutcome.color} mb-4">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider block mb-1">${effectiveOutcome.badge}</span>
+                <div class="text-lg font-black mb-1">${effectiveOutcome.title}</div>
+                <p class="text-xs opacity-90">${effectiveOutcome.desc}</p>
+              </div>
+
+              ${effectiveOutcome.id === 'push_back' ? `
+                <div class="mb-4 text-left">
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Escolha qual equipe rival recua 1 casa:</label>
+                  <div class="grid grid-cols-1 gap-2">
+                    ${rivals.map(r => {
+                      const c = TEAM_COLORS[r.colorIdx % TEAM_COLORS.length];
+                      const disabled = r.pos <= 0;
+                      return `
+                        <button
+                          data-push-target="${r.id}"
+                          ${disabled ? 'disabled' : ''}
+                          class="flex items-center justify-between p-3 rounded-xl border font-bold text-sm transition ${
+                            disabled
+                              ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed'
+                              : 'bg-white hover:bg-rose-50 border-slate-300 hover:border-rose-400 text-slate-800'
+                          }">
+                          <span class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full ${c.bg}"></span>
+                            ${r.name}
+                          </span>
+                          <span class="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Casa ${r.pos}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : `
+                <button id="btn-apply-bonus" class="w-full py-3.5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-base shadow-md transition">
+                  Aplicar e Próxima Equipe →
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-spin-wheel').onclick = () => {
+        const wheel = document.getElementById('bonus-wheel-svg');
+        const actionArea = document.getElementById('roulette-action-area');
+        const resultArea = document.getElementById('roulette-result-area');
+
+        actionArea.innerHTML = `<div class="py-3 text-sm font-bold text-slate-500 animate-pulse">Girando...</div>`;
+        wheel.classList.add('wheel-spinning');
+
+        let ticks = 0;
+        const tickTimer = setInterval(() => {
+          SoundFX.spinTick();
+          ticks++;
+          if (ticks > 10) clearInterval(tickTimer);
+        }, 90);
+
+        setTimeout(() => {
+          SoundFX.bonusWin();
+          actionArea.classList.add('hidden');
+          resultArea.classList.remove('hidden');
+
+          if (effectiveOutcome.id === 'push_back') {
+            document.querySelectorAll('[data-push-target]').forEach(btn => {
+              btn.onclick = () => {
+                const targetId = btn.getAttribute('data-push-target');
+                const target = state.teams.find(t => t.id === targetId);
+                if (target && target.pos > 0) {
+                  target.pos = Math.max(0, target.pos - 1);
+                  showToast(`⬅️ ${target.name} recuou 1 casa!`, 'warning');
+                }
+                closeModal();
+                advanceTurnAfterRound();
+              };
+            });
+          } else {
+            document.getElementById('btn-apply-bonus').onclick = () => {
+              if (effectiveOutcome.id === 'extra_step') {
+                team.pos = Math.min(state.boardSize, team.pos + 1);
+                showToast(`🚀 ${team.name} avançou +1 casa extra!`, 'success');
+                if (team.pos >= state.boardSize) {
+                  closeModal();
+                  saveState();
+                  render();
+                  setTimeout(() => {
+                    SoundFX.gameOver();
+                    state.view = 'podium';
+                    saveState();
+                    render();
+                  }, 500);
+                  return;
+                }
+              }
+              closeModal();
+              advanceTurnAfterRound();
+            };
+          }
+        }, 1150);
+      };
+    }
+
+    function openAddTeamModal(isInGame = false) {
+      const nextIdx = state.teams.length;
+      const defaultColorIdx = nextIdx % TEAM_COLORS.length;
+      const iconKeys = Object.keys(TEAM_ICONS);
+      const defaultIcon = iconKeys[nextIdx % iconKeys.length];
+
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-pop">
+          <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-4">Adicionar Nova Equipe</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nome da Equipe</label>
+                <input id="new-team-name" type="text" value="Equipe ${nextIdx + 1}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Cor do Peão</label>
+                <div class="flex flex-wrap gap-2" id="new-team-colors">
+                  ${TEAM_COLORS.map((c, idx) => `
+                    <button type="button" data-color-idx="${idx}" class="w-8 h-8 rounded-full ${c.bg} transition transform ${idx === defaultColorIdx ? 'ring-4 ring-slate-900 scale-110' : 'opacity-80 hover:opacity-100'}"></button>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Ícone Temático</label>
+                <div class="grid grid-cols-3 gap-2" id="new-team-icons">
+                  ${iconKeys.map(key => `
+                    <button type="button" data-icon-key="${key}" class="flex items-center gap-2 p-2 rounded-xl border text-xs font-bold transition ${key === defaultIcon ? 'border-teal-600 bg-teal-50 text-teal-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                      <span class="w-5 h-5 shrink-0">${TEAM_ICONS[key].svg}</span>
+                      <span>${TEAM_ICONS[key].label}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-6">
+              <button id="cancel-add-team" class="px-4 py-2.5 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Cancelar</button>
+              <button id="confirm-add-team" class="px-5 py-2.5 rounded-xl font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-sm">Adicionar</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let chosenColor = defaultColorIdx;
+      let chosenIcon = defaultIcon;
+
+      document.querySelectorAll('#new-team-colors button').forEach(btn => {
+        btn.onclick = () => {
+          chosenColor = Number(btn.getAttribute('data-color-idx'));
+          document.querySelectorAll('#new-team-colors button').forEach(b => b.classList.remove('ring-4', 'ring-slate-900', 'scale-110'));
+          btn.classList.add('ring-4', 'ring-slate-900', 'scale-110');
+        };
+      });
+
+      document.querySelectorAll('#new-team-icons button').forEach(btn => {
+        btn.onclick = () => {
+          chosenIcon = btn.getAttribute('data-icon-key');
+          document.querySelectorAll('#new-team-icons button').forEach(b => {
+            b.classList.remove('border-teal-600', 'bg-teal-50', 'text-teal-800');
+            b.classList.add('border-slate-200', 'text-slate-600');
+          });
+          btn.classList.remove('border-slate-200', 'text-slate-600');
+          btn.classList.add('border-teal-600', 'bg-teal-50', 'text-teal-800');
+        };
+      });
+
+      document.getElementById('cancel-add-team').onclick = closeModal;
+      document.getElementById('confirm-add-team').onclick = () => {
+        const nameInput = document.getElementById('new-team-name').value.trim();
+        state.teams.push({
+          id: 't_' + Date.now(),
+          name: nameInput || `Equipe ${state.teams.length + 1}`,
+          colorIdx: chosenColor,
+          icon: chosenIcon,
+          pos: 0,
+          hits: 0
+        });
+        saveState();
+        closeModal();
+        render();
+        if (isInGame) showToast('Nova equipe adicionada ao tabuleiro!', 'success');
+      };
+    }
+
+    function openAddQuestionModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-pop overflow-y-auto">
+          <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-auto">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1">+ Nova Questão Extra</h3>
+            <p class="text-xs text-slate-500 mb-4">A questão ficará salva automaticamente no seu navegador.</p>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Assunto / Subtema</label>
+                <input id="nq-topic" type="text" placeholder="Ex.: Sistema Endócrino" value="Sistema Endócrino e Saúde" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Enunciado da Pergunta</label>
+                <textarea id="nq-stem" rows="3" placeholder="Digite a pergunta..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="nq-opt0" type="text" placeholder="Alternativa A" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="nq-opt1" type="text" placeholder="Alternativa B" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="nq-opt2" type="text" placeholder="Alternativa C" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <input id="nq-opt3" type="text" placeholder="Alternativa D" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Alternativa Correta</label>
+                <select id="nq-correct" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+                  <option value="0">Alternativa A</option>
+                  <option value="1">Alternativa B</option>
+                  <option value="2">Alternativa C</option>
+                  <option value="3">Alternativa D</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Explicação Científica Curta</label>
+                <input id="nq-exp" type="text" placeholder="Resumo exibido ao revelar o gabarito..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-5">
+              <button id="nq-cancel" class="px-4 py-2.5 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Cancelar</button>
+              <button id="nq-save" class="px-5 py-2.5 rounded-xl font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-sm">Salvar Questão</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('nq-cancel').onclick = closeModal;
+      document.getElementById('nq-save').onclick = () => {
+        const topic = document.getElementById('nq-topic').value.trim() || 'Ciências — 6º Ano';
+        const stem = document.getElementById('nq-stem').value.trim();
+        const opts = [
+          document.getElementById('nq-opt0').value.trim(),
+          document.getElementById('nq-opt1').value.trim(),
+          document.getElementById('nq-opt2').value.trim(),
+          document.getElementById('nq-opt3').value.trim()
+        ];
+        const correct = Number(document.getElementById('nq-correct').value);
+        const explanation = document.getElementById('nq-exp').value.trim() || 'Resposta correta confirmada pelo professor.';
+
+        if (!stem || opts.some(o => !o)) {
+          showToast('Preencha o enunciado e todas as 4 alternativas.', 'danger');
+          return;
+        }
+
+        const newQ = {
+          id: 'custom_' + Date.now(),
+          topic,
+          stem,
+          options: opts,
+          correct,
+          explanation
+        };
+
+        state.customQuestions = state.customQuestions || [];
+        state.customQuestions.push(newQ);
+        state.currentQuestionId = newQ.id;
+        state.usedQuestionIds.push(newQ.id);
+        state.selectedOption = null;
+        state.isRevealed = false;
+        state.isRebound = false;
+        saveState();
+        closeModal();
+        render();
+        showToast('Questão extra adicionada e carregada na rodada!', 'success');
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 8. RENDERIZAÇÃO DAS TELAS (SETUP, JOGO RESPONSIVO E PÓDIO)
+     * ============================================================================
+     */
+    function render() {
+      const app = document.getElementById('app');
+      if (state.view === 'setup') {
+        app.innerHTML = renderSetupScreen();
+        bindSetupEvents();
+      } else if (state.view === 'podium') {
+        app.innerHTML = renderPodiumScreen();
+        bindPodiumEvents();
+      } else {
+        app.innerHTML = renderGameScreen();
+        bindGameEvents();
+      }
+    }
+
+    /* -------------------- TELA 1: SETUP -------------------- */
+    function renderSetupScreen() {
+      const iconKeys = Object.keys(TEAM_ICONS);
+      const hasSavedProgress = state.teams.some(t => t.pos > 0 || t.hits > 0) || state.usedQuestionIds.length > 0;
+
+      return `
+        <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-8 max-w-4xl mx-auto w-full">
+          <div>
+            <!-- Cabeçalho Institucional / Título -->
+            <header class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-teal-50 text-teal-700 border border-teal-200 mb-2">
+                  Ciências • 6º Ano • Capítulo 12
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  Duelo da Homeostase
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">
+                  Sistema Endócrino, Integração Nervosa, Drogas Psicoativas e Prevenção
+                </p>
+              </div>
+              ${hasSavedProgress ? `
+                <button id="btn-resume-saved" class="px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition shrink-0">
+                  ▶ Continuar Partida Salva
+                </button>
+              ` : ''}
+            </header>
+
+            <!-- Configurações de Tabuleiro e Tempo -->
+            <section class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-6">
+              <h2 class="text-base font-extrabold text-slate-800 uppercase tracking-wide mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs flex items-center justify-center">1</span>
+                Regras da Partida
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Tamanho do Tabuleiro</label>
+                  <div class="grid grid-cols-3 gap-2">
+                    ${[12, 15, 20].map(sz => `
+                      <button type="button" data-board-size="${sz}" class="py-3 px-2 rounded-2xl border-2 font-extrabold text-sm transition ${
+                        state.boardSize === sz
+                          ? 'border-teal-600 bg-teal-50 text-teal-800'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }">
+                        ${sz} Casas
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label for="setup-minutes" class="block text-xs font-bold text-slate-500 uppercase mb-2">Duração da Partida (Minutos)</label>
+                  <div class="flex items-center gap-2">
+                    <input id="setup-minutes" type="number" min="5" max="120" value="${state.initialMinutes}" class="w-full py-2.5 px-4 rounded-2xl border-2 border-slate-200 font-extrabold text-lg text-slate-900 focus:outline-none focus:border-teal-600" />
+                    <span class="text-sm font-bold text-slate-500 shrink-0">min (${String(state.initialMinutes).padStart(2, '0')}:00)</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Cadastro de Equipes (Ilimitado, mínimo 2) -->
+            <section class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-base font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs flex items-center justify-center">2</span>
+                  Equipes Participantes (${state.teams.length})
+                </h2>
+                <button id="btn-setup-add-team" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
+                  + Adicionar Equipe
+                </button>
+              </div>
+
+              <div class="space-y-3" id="setup-teams-list">
+                ${state.teams.map((team, idx) => {
+                  const color = TEAM_COLORS[team.colorIdx % TEAM_COLORS.length];
+                  return `
+                    <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div class="flex items-center gap-3 flex-1">
+                        <div class="w-11 h-11 rounded-2xl ${color.bg} text-white p-2.5 shrink-0 shadow-xs">
+                          ${TEAM_ICONS[team.icon].svg}
+                        </div>
+                        <input
+                          type="text"
+                          data-team-name-idx="${idx}"
+                          value="${team.name}"
+                          placeholder="Nome da Equipe ${idx + 1}"
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                      </div>
+
+                      <div class="flex items-center justify-between sm:justify-end gap-2">
+                        <!-- Seletor rápido de cor -->
+                        <select data-team-color-idx="${idx}" aria-label="Cor da equipe" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                          ${TEAM_COLORS.map((c, cIdx) => `
+                            <option value="${cIdx}" ${cIdx === team.colorIdx ? 'selected' : ''}>${c.name}</option>
+                          `).join('')}
+                        </select>
+
+                        <!-- Seletor rápido de ícone -->
+                        <select data-team-icon-idx="${idx}" aria-label="Ícone da equipe" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                          ${iconKeys.map(k => `
+                            <option value="${k}" ${k === team.icon ? 'selected' : ''}>${TEAM_ICONS[k].label}</option>
+                          `).join('')}
+                        </select>
+
+                        ${state.teams.length > 2 ? `
+                          <button type="button" data-remove-team-idx="${idx}" title="Remover equipe" class="p-2 rounded-xl text-rose-600 hover:bg-rose-100 transition">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-5 h-5"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                          </button>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          </div>
+
+          <!-- Botão Principal Iniciar -->
+          <div class="pb-4">
+            <button id="btn-start-game" class="w-full py-4 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-black text-lg shadow-lg shadow-teal-600/20 transition flex items-center justify-center gap-3">
+              <span>Iniciar Partida (${String(state.initialMinutes).padStart(2, '0')}:00)</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-6 h-6"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindSetupEvents() {
+      const resumeBtn = document.getElementById('btn-resume-saved');
+      if (resumeBtn) {
+        resumeBtn.onclick = () => {
+          state.view = 'game';
+          saveState();
+          render();
+        };
+      }
+
+      document.querySelectorAll('[data-board-size]').forEach(btn => {
+        btn.onclick = () => {
+          state.boardSize = Number(btn.getAttribute('data-board-size'));
+          state.specialTiles = generateSpecialTiles(state.boardSize);
+          saveState();
+          render();
+        };
+      });
+
+      const minInput = document.getElementById('setup-minutes');
+      if (minInput) {
+        minInput.onchange = () => {
+          const val = Math.max(1, Math.min(180, Number(minInput.value) || 40));
+          state.initialMinutes = val;
+          state.timeRemaining = val * 60;
+          saveState();
+          render();
+        };
+      }
+
+      document.getElementById('btn-setup-add-team').onclick = () => {
+        const idx = state.teams.length;
+        const iconKeys = Object.keys(TEAM_ICONS);
+        state.teams.push({
+          id: 't_' + Date.now() + '_' + idx,
+          name: `Equipe ${idx + 1}`,
+          colorIdx: idx % TEAM_COLORS.length,
+          icon: iconKeys[idx % iconKeys.length],
+          pos: 0,
+          hits: 0
+        });
+        saveState();
+        render();
+      };
+
+      document.querySelectorAll('[data-team-name-idx]').forEach(inp => {
+        inp.oninput = () => {
+          const idx = Number(inp.getAttribute('data-team-name-idx'));
+          state.teams[idx].name = inp.value;
+          saveState();
+        };
+      });
+
+      document.querySelectorAll('[data-team-color-idx]').forEach(sel => {
+        sel.onchange = () => {
+          const idx = Number(sel.getAttribute('data-team-color-idx'));
+          state.teams[idx].colorIdx = Number(sel.value);
+          saveState();
+          render();
+        };
+      });
+
+      document.querySelectorAll('[data-team-icon-idx]').forEach(sel => {
+        sel.onchange = () => {
+          const idx = Number(sel.getAttribute('data-team-icon-idx'));
+          state.teams[idx].icon = sel.value;
+          saveState();
+          render();
+        };
+      });
+
+      document.querySelectorAll('[data-remove-team-idx]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute('data-remove-team-idx'));
+          if (state.teams.length > 2) {
+            state.teams.splice(idx, 1);
+            saveState();
+            render();
+          }
+        };
+      });
+
+      document.getElementById('btn-start-game').onclick = () => {
+        // Garante nomes preenchidos e posições zeradas para nova partida
+        state.teams.forEach((t, i) => {
+          if (!t.name.trim()) t.name = `Equipe ${i + 1}`;
+          t.pos = 0;
+          t.hits = 0;
+        });
+        state.specialTiles = generateSpecialTiles(state.boardSize);
+        state.timeRemaining = state.initialMinutes * 60;
+        state.fiveMinWarned = false;
+        state.activeTeamIdx = 0;
+        state.usedQuestionIds = [];
+        state.currentQuestionId = null;
+        state.selectedOption = null;
+        state.isRevealed = false;
+        state.isRebound = false;
+        state.view = 'game';
+        state.mobileTab = 'question';
+        drawNextQuestion();
+        startGlobalTimer();
+        render();
+      };
+    }
+
+    /* -------------------- TELA 2: JOGO PRINCIPAL (MOBILE + NOTEBOOK) -------------------- */
+    function renderGameScreen() {
+      const activeTeam = state.teams[state.activeTeamIdx] || state.teams[0];
+      const activeColor = TEAM_COLORS[activeTeam.colorIdx % TEAM_COLORS.length];
+      const q = getCurrentQuestion();
+      const totalQs = getAllQuestions().length;
+      const remainingQs = Math.max(0, totalQs - state.usedQuestionIds.length);
+      const isLowTime = state.timeRemaining <= 300;
+
+      return `
+        <!-- BARRA SUPERIOR FIXA (HUD) -->
+        <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md px-3 py-2.5 md:px-6 md:py-3">
+          <div class="flex items-center justify-between gap-2">
+            <!-- Cronômetro Global -->
+            <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-700">
+              <span data-global-timer class="font-mono text-lg sm:text-xl font-black tracking-tight ${isLowTime ? 'text-rose-400 animate-pulse' : 'text-teal-400'}">
+                ${formatTime(state.timeRemaining)}
+              </span>
+              <button id="btn-toggle-timer" title="${state.timerRunning ? 'Pausar tempo' : 'Iniciar/Retomar tempo'}" class="p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white transition">
+                ${state.timerRunning
+                  ? `<svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`
+                  : `<svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><polygon points="5 3 19 12 5 21 5 3"/></svg>`
+                }
+              </button>
+              <button id="btn-reset-timer" title="Reiniciar 40:00" class="hidden sm:inline-flex p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 transition">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+
+            <!-- Indicador da Equipe da Vez -->
+            <div class="flex items-center gap-2 min-w-0 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700 max-w-[46%] sm:max-w-xs">
+              <span class="w-6 h-6 rounded-lg ${activeColor.bg} text-white p-1 shrink-0">
+                ${TEAM_ICONS[activeTeam.icon].svg}
+              </span>
+              <div class="truncate">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold leading-none">
+                  ${state.isRebound ? '🔄 Rebote' : 'Vez de'}
+                </div>
+                <div class="text-xs sm:text-sm font-extrabold truncate text-white leading-tight">
+                  ${activeTeam.name}
+                </div>
+              </div>
+            </div>
+
+            <!-- Botão Rápido Consulta 20s + Ações Desktop -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button id="btn-hud-consult" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-xs sm:text-sm shadow-xs transition flex items-center gap-1 shrink-0">
+                <span>⏱️</span>
+                <span>20s</span>
+              </button>
+              <button id="btn-hud-podium" title="Encerrar e Ver Pódio" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">
+                🏆 Pódio
+              </button>
+              <button id="btn-hud-newgame" title="Nova Partida" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white border border-slate-700 font-bold text-xs transition">
+                Nova Partida
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- ÁREA PRINCIPAL: TELA DIVIDIDA NO NOTEBOOK (>=768px) | ABAS NO CELULAR (<768px) -->
+        <main class="flex-1 flex flex-col md:flex-row gap-4 p-3 sm:p-4 md:p-5 pb-20 md:pb-6 overflow-x-hidden">
+
+          <!-- COLUNA ESQUERDA (55% NO NOTEBOOK): TABULEIRO INTERATIVO + PLACAR COMPACTO -->
+          <section class="${state.mobileTab === 'board' ? 'flex' : 'hidden'} md:flex flex-col md:w-[55%] gap-4">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 flex-1 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="text-base sm:text-lg font-black text-slate-900">Trilha: Do Estímulo ao Equilíbrio</h2>
+                  <p class="text-xs text-slate-500">Chegue à casa <strong>${state.boardSize} (Homeostase)</strong> para vencer</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                    ⚡ Impulso (+1 casa)
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200">
+                    🧠 Hipotálamo (Roleta)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Grid Serpentina Responsivo do Tabuleiro -->
+              <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 my-auto">
+                ${renderBoardTiles()}
+              </div>
+            </div>
+
+            <!-- Faixa de Placar Rápido no Notebook -->
+            <div class="hidden md:block bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Placar & Rodízio (Clique na equipe para passar a vez)</h3>
+                <button id="btn-desk-add-team" class="text-xs font-bold text-teal-700 hover:underline">+ Nova Equipe</button>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${renderTeamCards(true)}
+              </div>
+            </div>
+          </section>
+
+          <!-- COLUNA DIREITA (45% NO NOTEBOOK): PAINEL DA QUESTÃO E CONTROLES -->
+          <section class="${state.mobileTab === 'question' ? 'flex' : 'hidden'} md:flex flex-col md:w-[45%] gap-4">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 flex-1 flex flex-col justify-between">
+              <div>
+                <!-- Topo do Painel de Questão -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
+                      ${q ? q.topic : 'Pronto para sortear'}
+                    </span>
+                    <span class="text-xs font-semibold text-slate-400">
+                      Restantes: ${remainingQs}/${totalQs}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button id="btn-add-question" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                      + Questão
+                    </button>
+                    <button id="btn-draw-question" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
+                      🎲 Sortear Próxima
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Barra do Cronômetro de Consulta Relâmpago (20s) -->
+                <div class="mb-4 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                  <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                    <span class="text-slate-600">Consulta Relâmpago (Apostila Aberta)</span>
+                    <div class="flex items-center gap-2">
+                      <span id="consult-label" class="font-mono text-sm font-black text-slate-900">${consultRunning ? consultSeconds + 's' : consultExpired ? '0s' : '20s'}</span>
+                      <button id="btn-panel-consult" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs transition">
+                        ${consultRunning ? 'Reiniciar 20s' : 'Iniciar 20s'}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="consult-bar" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: ${(consultSeconds / 20) * 100}%"></div>
+                  </div>
+                  <div id="consult-expired-banner" class="${consultExpired ? '' : 'hidden'} mt-2 text-center py-1.5 px-3 rounded-xl bg-rose-600 text-white font-extrabold text-xs animate-pulse">
+                    ⏱️ Tempo esgotado! Fechem as apostilas!
+                  </div>
+                </div>
+
+                <!-- Enunciado e Alternativas -->
+                ${q ? `
+                  ${state.isRebound ? `
+                    <div class="mb-3 px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold flex items-center gap-2">
+                      <span>🔄 MODO REBOTE:</span>
+                      <span>${activeTeam.name} pode responder agora sem novo tempo de consulta!</span>
+                    </div>
+                  ` : ''}
+
+                  <p class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4">
+                    ${q.stem}
+                  </p>
+
+                  <div class="space-y-2.5 mb-4">
+                    ${q.options.map((opt, idx) => {
+                      const letter = ['A', 'B', 'C', 'D'][idx];
+                      const isSelected = state.selectedOption === idx;
+                      const isCorrect = q.correct === idx;
+
+                      let cardStyle = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+                      let badgeStyle = 'bg-slate-100 text-slate-700';
+
+                      if (!state.isRevealed) {
+                        // Proteção Anti-Spoiler: mostra apenas o palpite selecionado em azul neutro
+                        if (isSelected) {
+                          cardStyle = 'border-indigo-600 bg-indigo-50/80 text-indigo-950 ring-2 ring-indigo-600/20';
+                          badgeStyle = 'bg-indigo-600 text-white';
+                        }
+                      } else {
+                        // Gabarito revelado
+                        if (isCorrect) {
+                          cardStyle = 'border-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500/30';
+                          badgeStyle = 'bg-emerald-600 text-white';
+                        } else if (isSelected && !isCorrect) {
+                          cardStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+                          badgeStyle = 'bg-rose-600 text-white';
+                        } else {
+                          cardStyle = 'border-slate-200 bg-slate-50/50 text-slate-400';
+                        }
+                      }
+
+                      return `
+                        <button
+                          type="button"
+                          data-option-idx="${idx}"
+                          ${state.isRevealed ? 'disabled' : ''}
+                          class="w-full text-left p-3 sm:p-3.5 rounded-2xl border-2 transition flex items-start gap-3 ${cardStyle}"
+                        >
+                          <span class="w-7 h-7 rounded-xl font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${badgeStyle}">
+                            ${letter}
+                          </span>
+                          <span class="text-sm sm:text-base font-semibold leading-snug flex-1">${opt}</span>
+                          ${state.isRevealed && isCorrect ? `<span class="text-emerald-600 font-black text-sm shrink-0">✓</span>` : ''}
+                          ${state.isRevealed && isSelected && !isCorrect ? `<span class="text-rose-600 font-black text-sm shrink-0">✕</span>` : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <!-- Explicação Científica (Apenas após clicar em Revelar Gabarito) -->
+                  ${state.isRevealed ? `
+                    <div class="p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-950 mb-4 animate-pop">
+                      <div class="text-xs font-black uppercase tracking-wider text-emerald-700 mb-1">
+                        🔬 Explicação Científica para a Turma
+                      </div>
+                      <p class="text-xs sm:text-sm leading-relaxed font-medium">${q.explanation}</p>
+                    </div>
+                  ` : ''}
+                ` : `
+                  <div class="py-12 text-center border-2 border-dashed border-slate-200 rounded-2xl mb-4">
+                    <p class="text-slate-500 font-bold mb-3">Nenhuma questão ativa no momento.</p>
+                    <button id="btn-empty-draw" class="px-5 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-sm">
+                      🎲 Sortear Primeira Questão
+                    </button>
+                  </div>
+                `}
+              </div>
+
+              <!-- Controles de Arbitragem do Professor -->
+              ${q ? `
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                  ${!state.isRevealed ? `
+                    <button id="btn-reveal-answer" class="w-full py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-sm transition">
+                      👁️ Revelar Gabarito e Explicação
+                    </button>
+                  ` : ''}
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button id="btn-arb-correct" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                      <span>✅ Acertou! (+1 Casa + Roleta)</span>
+                    </button>
+                    <button id="btn-arb-wrong" class="py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                      <span>❌ Errou (Passar Rebote)</span>
+                    </button>
+                  </div>
+
+                  <button id="btn-arb-skip" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+                    ⏭️ Pular Questão (Sortear Outra)
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+
+          <!-- ABA EXCLUSIVA DE EQUIPES/PLACAR NO CELULAR (<768px) -->
+          <section class="${state.mobileTab === 'teams' ? 'flex' : 'hidden'} md:hidden flex-col gap-3">
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-black text-slate-900">Equipes & Placar</h2>
+                <button id="btn-mob-add-team" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white font-bold text-xs">
+                  + Equipe
+                </button>
+              </div>
+              <p class="text-xs text-slate-500 mb-3">Toque em uma equipe para torná-la a <strong>Equipe da Vez</strong> ou ajuste as casas manualmente.</p>
+              <div class="space-y-2.5">
+                ${renderTeamCards(false)}
+              </div>
+            </div>
+
+            <!-- Controles Gerais da Partida no Celular -->
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 grid grid-cols-2 gap-2.5">
+              <button id="btn-mob-reset-timer" class="py-3 px-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">
+                🔄 Reiniciar Relógio
+              </button>
+              <button id="btn-mob-podium" class="py-3 px-3 rounded-2xl bg-indigo-600 text-white font-bold text-xs">
+                🏆 Ver Pódio Final
+              </button>
+              <button id="btn-mob-newgame" class="col-span-2 py-3 px-3 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 font-extrabold text-xs">
+                🗑️ Encerrar e Nova Partida
+              </button>
+            </div>
+          </section>
+        </main>
+
+        <!-- NAVEGAÇÃO INFERIOR FIXA PARA CELULAR (<768px — ALTURA MÍNIMA 52px) -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-lg grid grid-cols-3">
+          <button data-mobile-tab="board" class="min-h-[54px] flex flex-col items-center justify-center gap-0.5 font-extrabold text-xs transition ${
+            state.mobileTab === 'board' ? 'text-teal-700 bg-teal-50/70 border-t-2 border-teal-600' : 'text-slate-500'
+          }">
+            <span class="text-base leading-none">🎲</span>
+            <span>Tabuleiro</span>
+          </button>
+          <button data-mobile-tab="question" class="min-h-[54px] flex flex-col items-center justify-center gap-0.5 font-extrabold text-xs transition ${
+            state.mobileTab === 'question' ? 'text-teal-700 bg-teal-50/70 border-t-2 border-teal-600' : 'text-slate-500'
+          }">
+            <span class="text-base leading-none">❓</span>
+            <span>Questão</span>
+          </button>
+          <button data-mobile-tab="teams" class="min-h-[54px] flex flex-col items-center justify-center gap-0.5 font-extrabold text-xs transition ${
+            state.mobileTab === 'teams' ? 'text-teal-700 bg-teal-50/70 border-t-2 border-teal-600' : 'text-slate-500'
+          }">
+            <span class="text-base leading-none">🏆</span>
+            <span>Equipes (${state.teams.length})</span>
+          </button>
+        </nav>
+      `;
+    }
+
+    function renderBoardTiles() {
+      const tiles = [];
+      for (let i = 0; i <= state.boardSize; i++) {
+        const isStart = i === 0;
+        const isEnd = i === state.boardSize;
+        const special = state.specialTiles[i];
+        const teamsHere = state.teams.filter(t => t.pos === i);
+
+        let tileBg = 'bg-slate-50 border-slate-200';
+        let badge = '';
+
+        if (isStart) {
+          tileBg = 'bg-slate-200/80 border-slate-400';
+          badge = `<span class="text-[10px] font-black uppercase text-slate-700">Estímulo</span>`;
+        } else if (isEnd) {
+          tileBg = 'bg-emerald-100 border-emerald-500 ring-2 ring-emerald-500/20';
+          badge = `<span class="text-[10px] font-black uppercase text-emerald-800">🏆 Homeostase</span>`;
+        } else if (special === 'impulso') {
+          tileBg = 'bg-amber-50 border-amber-400';
+          badge = `<span class="text-[10px] font-extrabold text-amber-800 leading-tight">⚡ Impulso +1</span>`;
+        } else if (special === 'hipotalamo') {
+          tileBg = 'bg-purple-50 border-purple-400';
+          badge = `<span class="text-[10px] font-extrabold text-purple-800 leading-tight">🧠 Hipotálamo</span>`;
+        }
+
+        tiles.push(`
+          <div class="min-h-[76px] sm:min-h-[86px] rounded-2xl border-2 p-2 flex flex-col justify-between transition ${tileBg}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="w-6 h-6 rounded-lg bg-white/90 border border-slate-200 text-xs font-black text-slate-800 flex items-center justify-center shadow-2xs">
+                ${i}
+              </span>
+              ${badge}
+            </div>
+
+            <!-- Peões das Equipes nesta Casa -->
+            <div class="flex flex-wrap items-center gap-1 mt-1.5 min-h-[28px]">
+              ${teamsHere.map(t => {
+                const c = TEAM_COLORS[t.colorIdx % TEAM_COLORS.length];
+                const isTurn = state.teams[state.activeTeamIdx]?.id === t.id;
+                const initials = t.name.replace(/^Equipe\s+/i, '').slice(0, 2).toUpperCase();
+                return `
+                  <div
+                    title="${t.name} (Casa ${t.pos})"
+                    class="inline-flex items-center gap-1 px-1.5 py-1 rounded-lg ${c.bg} text-white text-[10px] font-black shadow-xs ${isTurn ? 'ring-2 ring-slate-900 active-pawn-ring scale-105' : ''}"
+                  >
+                    <span class="w-3.5 h-3.5 shrink-0">${TEAM_ICONS[t.icon].svg}</span>
+                    <span>${initials}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `);
+      }
+      return tiles.join('');
+    }
+
+    function renderTeamCards(compact = false) {
+      return state.teams.map((team, idx) => {
+        const c = TEAM_COLORS[team.colorIdx % TEAM_COLORS.length];
+        const isActive = idx === state.activeTeamIdx;
+        return `
+          <div
+            data-select-team-idx="${idx}"
+            class="p-2.5 sm:p-3 rounded-2xl border-2 cursor-pointer transition flex items-center justify-between gap-2 ${
+              isActive
+                ? `${c.border} ${c.light} shadow-xs`
+                : 'border-slate-200 bg-white hover:bg-slate-50'
+            }"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${c.bg} text-white p-2 shrink-0">
+                ${TEAM_ICONS[team.icon].svg}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900 truncate flex items-center gap-1.5">
+                  <span>${team.name}</span>
+                  ${isActive ? `<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>` : ''}
+                </div>
+                <div class="text-[11px] font-bold text-slate-500">
+                  Casa <strong class="text-slate-800">${team.pos}/${state.boardSize}</strong> • ${team.hits} acertos
+                </div>
+              </div>
+            </div>
+
+            <!-- Ajuste manual rápido (+/- 1 casa) -->
+            <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+              <button data-step-team="${idx}" data-delta="-1" title="Recuar 1 casa" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs">-1</button>
+              <button data-step-team="${idx}" data-delta="1" title="Avançar 1 casa" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs">+1</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function bindGameEvents() {
+      // HUD
+      document.getElementById('btn-toggle-timer').onclick = toggleGlobalTimer;
+      const resetBtn = document.getElementById('btn-reset-timer');
+      if (resetBtn) resetBtn.onclick = resetGlobalTimer;
+      document.getElementById('btn-hud-consult').onclick = startConsultTimer;
+
+      const hudPodium = document.getElementById('btn-hud-podium');
+      if (hudPodium) {
+        hudPodium.onclick = () => {
+          openConfirmModal({
+            title: 'Encerrar Partida e Ver Pódio?',
+            message: 'O cronômetro será pausado e a classificação final será exibida.',
+            confirmText: 'Ver Pódio',
+            confirmColor: 'bg-indigo-600 hover:bg-indigo-700',
+            onConfirm: () => {
+              state.timerRunning = false;
+              if (globalInterval) clearInterval(globalInterval);
+              SoundFX.gameOver();
+              state.view = 'podium';
+              saveState();
+              render();
+            }
+          });
+        };
+      }
+
+      const hudNewGame = document.getElementById('btn-hud-newgame');
+      if (hudNewGame) {
+        hudNewGame.onclick = confirmNewGame;
+      }
+
+      // Abas Mobile
+      document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+        btn.onclick = () => {
+          state.mobileTab = btn.getAttribute('data-mobile-tab');
+          saveState();
+          render();
+        };
+      });
+
+      // Botões da aba mobile de equipes
+      const mobAddTeam = document.getElementById('btn-mob-add-team');
+      if (mobAddTeam) mobAddTeam.onclick = () => openAddTeamModal(true);
+
+      const deskAddTeam = document.getElementById('btn-desk-add-team');
+      if (deskAddTeam) deskAddTeam.onclick = () => openAddTeamModal(true);
+
+      const mobResetTimer = document.getElementById('btn-mob-reset-timer');
+      if (mobResetTimer) mobResetTimer.onclick = resetGlobalTimer;
+
+      const mobPodium = document.getElementById('btn-mob-podium');
+      if (mobPodium) {
+        mobPodium.onclick = () => {
+          state.timerRunning = false;
+          if (globalInterval) clearInterval(globalInterval);
+          SoundFX.gameOver();
+          state.view = 'podium';
+          saveState();
+          render();
+        };
+      }
+
+      const mobNewGame = document.getElementById('btn-mob-newgame');
+      if (mobNewGame) mobNewGame.onclick = confirmNewGame;
+
+      // Seleção manual da equipe da vez e ajustes +/-1
+      document.querySelectorAll('[data-select-team-idx]').forEach(card => {
+        card.onclick = () => {
+          state.activeTeamIdx = Number(card.getAttribute('data-select-team-idx'));
+          saveState();
+          render();
+          showToast(`Vez passada para ${state.teams[state.activeTeamIdx].name}`, 'info');
+        };
+      });
+
+      document.querySelectorAll('[data-step-team]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute('data-step-team'));
+          const delta = Number(btn.getAttribute('data-delta'));
+          const t = state.teams[idx];
+          if (!t) return;
+          t.pos = Math.max(0, Math.min(state.boardSize, t.pos + delta));
+          saveState();
+          render();
+          if (t.pos >= state.boardSize) {
+            SoundFX.gameOver();
+            state.view = 'podium';
+            saveState();
+            render();
+          }
+        };
+      });
+
+      // Painel da Questão
+      const drawBtn = document.getElementById('btn-draw-question');
+      if (drawBtn) drawBtn.onclick = drawNextQuestion;
+
+      const emptyDrawBtn = document.getElementById('btn-empty-draw');
+      if (emptyDrawBtn) emptyDrawBtn.onclick = drawNextQuestion;
+
+      const addQBtn = document.getElementById('btn-add-question');
+      if (addQBtn) addQBtn.onclick = openAddQuestionModal;
+
+      const panelConsultBtn = document.getElementById('btn-panel-consult');
+      if (panelConsultBtn) panelConsultBtn.onclick = startConsultTimer;
+
+      document.querySelectorAll('[data-option-idx]').forEach(btn => {
+        btn.onclick = () => selectOption(Number(btn.getAttribute('data-option-idx')));
+      });
+
+      const revealBtn = document.getElementById('btn-reveal-answer');
+      if (revealBtn) revealBtn.onclick = revealAnswer;
+
+      const correctBtn = document.getElementById('btn-arb-correct');
+      if (correctBtn) correctBtn.onclick = handleCorrectAnswer;
+
+      const wrongBtn = document.getElementById('btn-arb-wrong');
+      if (wrongBtn) wrongBtn.onclick = handleWrongRebound;
+
+      const skipBtn = document.getElementById('btn-arb-skip');
+      if (skipBtn) skipBtn.onclick = skipQuestion;
+    }
+
+    function confirmNewGame() {
+      openConfirmModal({
+        title: 'Iniciar Nova Partida?',
+        message: 'Isso apagará o progresso atual do tabuleiro e voltará para a tela de configuração de equipes.',
+        confirmText: 'Sim, Nova Partida',
+        confirmColor: 'bg-rose-600 hover:bg-rose-700',
+        onConfirm: () => {
+          if (globalInterval) clearInterval(globalInterval);
+          stopConsultTimer(true);
+          const preservedCustom = state.customQuestions || [];
+          state = getDefaultState();
+          state.customQuestions = preservedCustom;
+          saveState();
+          render();
+        }
+      });
+    }
+
+    /* -------------------- TELA 3: PÓDIO FINAL -------------------- */
+    function renderPodiumScreen() {
+      const sorted = [...state.teams].sort((a, b) => {
+        if (b.pos !== a.pos) return b.pos - a.pos;
+        return b.hits - a.hits;
+      });
+
+      const top3 = sorted.slice(0, 3);
+      const confettiColors = ['#0d9488', '#4f46e5', '#f59e0b', '#e11d48', '#10b981'];
+
+      return `
+        <div class="relative min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 overflow-hidden">
+          <!-- Confetes decorativos -->
+          <div class="pointer-events-none fixed inset-0 overflow-hidden">
+            ${Array.from({ length: 24 }).map((_, i) => `
+              <div
+                class="confetti-piece"
+                style="left: ${(i * 4.2) % 100}%; background: ${confettiColors[i % confettiColors.length]}; animation-delay: ${(i * 0.18) % 2.5}s;"
+              ></div>
+            `).join('')}
+          </div>
+
+          <div class="relative z-10 bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-xl border border-slate-200 text-center animate-pop">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black uppercase tracking-wider mb-2">
+              Fim de Jogo • Homeostase Alcançada
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-black text-slate-900 mb-6">Pódio Final da Turma</h1>
+
+            <!-- Top 3 Visual -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 items-end">
+              ${top3.map((team, rankIdx) => {
+                const c = TEAM_COLORS[team.colorIdx % TEAM_COLORS.length];
+                const medals = ['🥇 1º Lugar', '🥈 2º Lugar', '🥉 3º Lugar'];
+                const heights = ['sm:py-7 border-amber-400 bg-amber-50/50', 'sm:py-5 border-slate-300 bg-slate-50', 'sm:py-4 border-orange-300 bg-orange-50/40'];
+                return `
+                  <div class="p-4 ${heights[rankIdx]} rounded-2xl border-2 flex flex-col items-center">
+                    <span class="text-xs font-black uppercase mb-2">${medals[rankIdx]}</span>
+                    <div class="w-12 h-12 rounded-2xl ${c.bg} text-white p-2.5 mb-2 shadow-sm">
+                      ${TEAM_ICONS[team.icon].svg}
+                    </div>
+                    <div class="font-black text-slate-900 text-base truncate max-w-full">${team.name}</div>
+                    <div class="text-xs font-bold text-slate-600 mt-1">
+                      Casa ${team.pos}/${state.boardSize} • ${team.hits} acertos
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Classificação Completa -->
+            <div class="text-left bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-6">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Classificação Geral</h3>
+              <div class="space-y-2">
+                ${sorted.map((t, idx) => {
+                  const c = TEAM_COLORS[t.colorIdx % TEAM_COLORS.length];
+                  return `
+                    <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                      <div class="flex items-center gap-2.5 font-bold text-slate-800">
+                        <span class="w-6 text-slate-400 font-black">${idx + 1}º</span>
+                        <span class="w-3 h-3 rounded-full ${c.bg}"></span>
+                        <span>${t.name}</span>
+                      </div>
+                      <div class="text-xs font-extrabold text-slate-600">
+                        Casa ${t.pos} • ${t.hits} acertos
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button id="btn-podium-back" class="flex-1 py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm transition">
+                ← Voltar ao Tabuleiro
+              </button>
+              <button id="btn-podium-restart" class="flex-1 py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition">
+                🔄 Nova Partida (Configurar)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindPodiumEvents() {
+      document.getElementById('btn-podium-back').onclick = () => {
+        state.view = 'game';
+        saveState();
+        render();
+      };
+      document.getElementById('btn-podium-restart').onclick = () => {
+        const preservedCustom = state.customQuestions || [];
+        state = getDefaultState();
+        state.customQuestions = preservedCustom;
+        saveState();
+        render();
+      };
+    }
+
+    // Inicialização da aplicação
+    render();
+  </script>
+</body>
+</html>
