@@ -1,0 +1,1775 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1D2B36">
+<title>Desafio da Quarta: Tabuleiro de Redação e Inglês (6º Ano)</title>
+<style>
+/* ==========================================================================
+   DESIGN TOKENS & BASE EDITORIAL NEO-BRUTALISTA
+   ========================================================================== */
+:root{
+  --paper:#FBF6EC;--paper2:#F3E9D6;--card:#FFFDF8;--ink:#1D2B36;--ink2:#566673;--line:#E2D4BC;
+  --teal:#0E7C7B;--teal-l:#D3ECE8;--coral:#E8553E;--coral-l:#FBE1DA;--mustard:#F2B134;--mustard-l:#FCEBC2;
+  --plum:#6C4AB6;--plum-l:#EAE3FA;--sky:#2563EB;--sky-l:#DBEAFE;
+  --ok:#2E9D5B;--ok-l:#DCF2E3;--bad:#D64045;--bad-l:#FBDFDE;
+  --display:"Rockwell","Rockwell Nova","Roboto Slab","Bookman Old Style","Georgia",serif;
+  --body:"Segoe UI Variable Text","Segoe UI","Trebuchet MS","Helvetica Neue",sans-serif;
+  --hud:62px;--tabs:64px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--body);
+  -webkit-tap-highlight-color:transparent;
+  background-image:radial-gradient(circle at 1px 1px,rgba(29,43,54,.085) 1px,transparent 0);
+  background-size:22px 22px;overscroll-behavior:none;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,textarea,select{font:inherit;color:inherit}
+.ico{width:1.2em;height:1.2em;flex:none;display:block}
+.screen{display:none}.screen.on{display:block}
+.muted{color:var(--ink2)}
+.kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--teal)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.12}
+
+/* ==========================================================================
+   BOTÕES, CARDS E PEÕES
+   ========================================================================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45em;
+  min-height:46px;padding:0 1rem;border-radius:14px;font-weight:800;
+  border:2px solid var(--ink);background:var(--card);box-shadow:0 3px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s;text-align:center;line-height:1.15;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.warn{background:var(--mustard);color:var(--ink)}
+.btn.coral{background:var(--coral);color:#fff}
+.btn.plum{background:var(--plum);color:#fff}
+.btn.ghost{box-shadow:none;border-color:var(--line);background:transparent}
+.btn.ghost:active{transform:none;background:var(--paper2)}
+.btn:disabled{opacity:.38;pointer-events:none}
+.btn.block{width:100%}
+.btn.sm{min-height:38px;padding:0 .75rem;font-size:.84rem;border-radius:11px}
+.btn.lg{min-height:58px;font-size:1.08rem;border-radius:18px}
+.linkbtn{display:inline-flex;align-items:center;gap:.35em;color:var(--ink2);font-size:.86rem;font-weight:700;padding:8px 4px;min-height:40px}
+.linkbtn:hover{color:var(--teal)}
+.iconbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:2px solid var(--line);background:#fff;flex:none}
+.iconbtn:disabled{opacity:.3}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:16px;box-shadow:0 4px 0 var(--ink)}
+
+.pawn{
+  position:relative;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;
+  color:#fff;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--ink),0 2px 0 1.5px var(--ink);flex:none;
+}
+.pawn .ico{width:15px;height:15px}
+.pawn em{
+  position:absolute;right:-7px;bottom:-6px;font-style:normal;font-size:9px;font-weight:900;
+  background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:0 3px;line-height:13px;
+}
+.pawn.xl{width:48px;height:48px}.pawn.xl .ico{width:24px;height:24px}.pawn.xl em{font-size:11px;line-height:15px}
+.pawn.lg{width:36px;height:36px}.pawn.lg .ico{width:19px;height:19px}
+.pawn.turn{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+
+/* ==========================================================================
+   TELA DE CONFIGURAÇÃO (SETUP)
+   ========================================================================== */
+#setup .wrap{max-width:880px;margin:0 auto;padding:22px 14px 44px}
+.hero{position:relative;padding:8px 4px 20px}
+.hero h1{font-size:clamp(2rem,7.2vw,3.3rem);letter-spacing:-.01em}
+.hero h1 span{color:var(--coral)}
+.hero p{max-width:40em;margin:.7rem 0 0;color:var(--ink2);line-height:1.5}
+.hero svg.deco{position:absolute;right:0;top:0;width:clamp(80px,19vw,134px);opacity:.94}
+.sec{margin-top:16px}
+.sec h2{font-size:1.18rem;display:flex;align-items:center;gap:.5rem;margin-bottom:12px;flex-wrap:wrap}
+.sec h2 small{font-family:var(--body);font-size:.78rem;font-weight:700;color:var(--ink2);background:var(--paper2);padding:2px 9px;border-radius:99px}
+.trow{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:10px;align-items:start;padding:12px;border:2px dashed var(--line);border-radius:16px;margin-bottom:10px;background:#fff}
+.inp{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;outline:none}
+.inp:focus{border-color:var(--teal)}
+textarea.inp{padding:10px 12px;min-height:84px;resize:vertical;line-height:1.4}
+.picks{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pick{width:38px;height:38px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;background:#fff}
+.pick.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.sw{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw.on{box-shadow:0 0 0 2.5px var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:54px;border:2px solid var(--line);border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px;font-weight:800;font-size:.86rem}
+.seg button b{font-family:var(--display);font-size:1.3rem}
+.seg button small{font-size:.7rem;color:var(--ink2);font-weight:700}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg button.on small{color:#cfd8de}
+.stepper{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center}
+.stepper button{min-height:48px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:1.4rem;font-weight:800}
+.stepper label{display:flex;align-items:baseline;justify-content:center;gap:6px;border:2px solid var(--ink);border-radius:14px;min-height:48px;background:#fff}
+.stepper input{width:3.4ch;border:0;outline:0;text-align:right;font-family:var(--display);font-size:1.5rem;font-weight:800;background:transparent;padding:6px 0;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{display:none}
+.checks{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.86rem;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--teal)}
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:800;padding:6px 10px;border-radius:99px;border:1.5px solid var(--ink);background:#fff}
+.chip.imp{background:var(--mustard-l)}.chip.bri{background:var(--teal-l)}.chip.blk{background:var(--coral-l)}.chip.ext{background:var(--sky-l)}.chip.evt{background:var(--plum-l)}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tchip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:99px;border:2px solid var(--line);background:#fff;font-size:.8rem;font-weight:800;color:var(--ink2)}
+.tchip.on{border-color:var(--ink);background:var(--teal-l);color:var(--ink)}
+.tchip.ing.on{background:var(--sky-l)}
+.tchip span{background:rgba(29,43,54,.1);padding:1px 7px;border-radius:99px;font-size:.72rem}
+.grid2{display:grid;gap:14px}
+@media(min-width:640px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.startbar{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+/* ==========================================================================
+   HUD SUPERIOR & LAYOUT RESPONSIVO DO JOGO
+   ========================================================================== */
+.hud{position:fixed;top:0;left:0;right:0;height:var(--hud);display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--ink);color:var(--paper);z-index:30}
+.hud .brand{display:none;font-family:var(--display);font-size:1.05rem;white-space:nowrap;margin-right:4px}
+.hud .brand span{color:var(--mustard)}
+.htimer{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.22)}
+.htimer b{font-family:var(--display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.htimer.paused b{opacity:.55}
+.htimer.warn{background:var(--mustard);color:var(--ink);border-color:var(--mustard)}
+.htimer.danger{background:var(--coral);color:#fff;border-color:var(--coral);animation:pulse 1s infinite}
+@keyframes pulse{50%{filter:brightness(1.15)}}
+.hturn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border-radius:12px;text-align:left}
+.hturn .txt{min-width:0;line-height:1.1}
+.hturn small{display:block;font-size:.64rem;text-transform:uppercase;letter-spacing:.11em;opacity:.72;font-weight:700}
+.hturn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
+.hconsult{position:relative;overflow:hidden;display:flex;align-items:center;gap:5px;min-height:44px;padding:0 11px;border-radius:12px;background:var(--mustard);color:var(--ink);font-weight:900;font-size:.88rem}
+.hconsult i{position:absolute;left:0;bottom:0;height:4px;background:var(--ink);width:0}
+.hconsult span{position:relative}
+.hconsult.done{background:var(--coral);color:#fff}
+.hico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.18);color:var(--paper);flex:none}
+.hico:hover{background:rgba(255,255,255,.18)}
+
+.layout{position:fixed;top:var(--hud);left:0;right:0;bottom:var(--tabs)}
+.view{display:none;height:100%;overflow:auto;padding:14px 12px 24px;-webkit-overflow-scrolling:touch}
+.view.active{display:block}
+.rightcol{display:contents}
+.tabs{position:fixed;left:0;right:0;bottom:0;height:var(--tabs);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  background:var(--card);border-top:2px solid var(--ink);z-index:30}
+.tabs button{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.76rem;font-weight:800;color:var(--ink2);position:relative}
+.tabs button .ico{width:22px;height:22px}
+.tabs button.on{color:var(--teal)}
+.tabs button.on::before{content:"";position:absolute;top:-2px;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--teal)}
+.tabs .dot{position:absolute;top:8px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--coral);display:none}
+.tabs .dot.on{display:block}
+
+@media(min-width:860px){
+  .hud .brand{display:block}
+  .hud{padding:0 16px;gap:10px}
+  .hturn{flex:0 1 auto;margin-right:auto;background:rgba(255,255,255,.07);padding:0 12px}
+  .tabs{display:none}
+  .layout{bottom:0;display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr)}
+  .view{display:block;padding:16px 18px 24px}
+  #v-board{border-right:2px solid var(--ink)}
+  .rightcol{display:block;height:100%;overflow:auto;background:rgba(243,233,214,.45)}
+  .rightcol .view{height:auto;overflow:visible}
+  #v-teams{padding-top:0}
+}
+
+/* ==========================================================================
+   TABULEIRO EM SERPENTINA & DIÁRIO DE BORDO
+   ========================================================================== */
+.bhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.bhead h2{font-size:clamp(1.2rem,3vw,1.6rem)}
+.bhead h2 span{color:var(--teal)}
+.bhead .count{font-size:.8rem;font-weight:800;color:var(--ink2)}
+.board{position:relative;display:grid;gap:8px}
+.board svg.track{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.cell{position:relative;z-index:1;min-height:66px;min-width:0;border:2px solid var(--ink);border-radius:14px;background:#fff;display:flex;flex-direction:column;padding:5px 6px 6px;box-shadow:0 3px 0 var(--ink)}
+.cell .num{font-family:var(--display);font-weight:800;font-size:.95rem;line-height:1}
+.cell .lbl{font-size:.56rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;line-height:1.1;margin-top:2px;display:flex;align-items:center;gap:2px}
+.cell .lbl .ico{width:11px;height:11px}
+.cell.imp{background:var(--mustard-l)}
+.cell.bri{background:var(--teal-l)}
+.cell.blk{background:var(--coral-l)}
+.cell.ext{background:var(--sky-l)}
+.cell.evt{background:var(--plum-l)}
+.cell.start{background:var(--paper2)}
+.cell.goal{background:var(--ink);color:var(--paper)}
+.cell.goal .lbl{color:var(--mustard)}
+.cell.flash{animation:flash .7s ease}
+@keyframes flash{30%{box-shadow:0 0 0 6px var(--mustard)}}
+.cell .pawns{margin-top:auto;display:flex;flex-wrap:wrap;gap:3px 5px;align-items:flex-end;padding-top:4px}
+.cell .pawns.many .pawn{width:20px;height:20px}
+.cell .pawns.many .pawn .ico{width:11px;height:11px}
+.cell .pawns.many .pawn em{display:none}
+.logbox{margin-top:14px;padding:12px;border-radius:16px;border:2px dashed var(--line);background:rgba(255,253,248,.85)}
+.logbox h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink2);margin-bottom:6px;font-family:var(--body);font-weight:900}
+.loglist{display:flex;flex-direction:column;gap:4px;font-size:.82rem;line-height:1.35}
+.loglist div{padding:4px 8px;border-radius:8px;background:var(--paper2)}
+
+/* ==========================================================================
+   CARTA DE QUESTÃO, TÁTICAS E DADO D6
+   ========================================================================== */
+.qcard{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:16px;box-shadow:0 4px 0 var(--ink)}
+.qcard.empty{text-align:center;padding:26px 18px}
+.qcard.empty h2{font-size:1.5rem;margin:.4rem 0 .35rem}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;background:var(--teal-l);color:var(--ink);padding:4px 9px;border-radius:99px;border:1.5px solid var(--ink)}
+.tag.mat-red{background:var(--coral);color:#fff}
+.tag.mat-ing{background:var(--sky);color:#fff}
+.qnum{font-size:.76rem;font-weight:800;color:var(--ink2)}
+.turnstrip{display:flex;align-items:center;gap:10px;margin:11px 0 6px;padding:8px 10px;border-radius:14px;background:var(--paper2);border-left:6px solid var(--teamc)}
+.turnstrip small{display:block;font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--ink2)}
+.turnstrip b{font-size:.98rem}
+.turnstrip.rebound{background:var(--coral-l)}
+.tactics{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.tbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;font-size:.76rem;font-weight:800;box-shadow:0 2px 0 var(--ink)}
+.tbtn:active{transform:translateY(2px);box-shadow:none}
+.tbtn.on{background:var(--mustard);color:var(--ink)}
+.tbtn:disabled{opacity:.35;pointer-events:none;box-shadow:none}
+.qtext{font-size:clamp(.97rem,2.1vw,1.08rem);line-height:1.5;font-weight:600;margin:10px 0 8px;white-space:pre-line}
+.opt{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;text-align:left;min-height:48px;padding:8px 10px;border:2px solid var(--line);border-radius:13px;background:#fff;margin-top:7px;line-height:1.35;font-size:.94rem;transition:border-color .12s,background .12s}
+.opt .let{width:32px;height:32px;border-radius:9px;background:var(--paper2);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:.96rem}
+.opt.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--teamc)}
+.opt.sel .let{background:var(--teamc);color:#fff}
+.opt.elim{opacity:.38;text-decoration:line-through;pointer-events:none}
+.opt.right{border-color:var(--ok);background:var(--ok-l);color:#14512e}.opt.right .let{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-l);color:#7a1d20}.opt.wrong .let{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.qacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.expbox{margin-top:12px;padding:11px 13px;border-radius:14px;border:2px solid var(--ink);background:var(--paper2);font-size:.88rem;line-height:1.45}
+.expbox.ok{background:var(--ok-l);border-color:var(--ok)}
+.expbox.bad{background:var(--bad-l);border-color:var(--bad)}
+
+.dicebox{margin-top:12px;padding:14px;border-radius:18px;border:2px solid var(--ink);background:var(--mustard-l);text-align:center}
+.dicewrap{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0}
+.die{width:72px;height:72px;border-radius:16px;background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);display:grid;place-items:center;transition:transform .12s}
+.die.rolling{animation:shake .16s linear infinite}
+@keyframes shake{0%{transform:rotate(-8deg) scale(1.04)}50%{transform:rotate(8deg) scale(.96)}100%{transform:rotate(-8deg) scale(1.04)}}
+.dicecalc{font-weight:800;font-size:.92rem;margin-top:6px}
+
+/* ==========================================================================
+   PLACAR DE EQUIPES, MODAIS E TOAST
+   ========================================================================== */
+.tcard{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;border:2px solid var(--ink);border-radius:16px;background:var(--card);margin-bottom:9px;box-shadow:0 3px 0 var(--ink)}
+.tcard.active{box-shadow:0 0 0 3px var(--mustard),0 3px 0 var(--ink)}
+.tmeta{font-size:.76rem;color:var(--ink2);font-weight:700;display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.tbadge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;background:var(--paper2);color:var(--ink);font-size:.72rem;font-weight:800;border:1px solid var(--line)}
+.tbadge.hot{background:var(--mustard-l);border-color:var(--ink)}
+.tscore{text-align:right}
+.tscore b{font-family:var(--display);font-size:1.35rem;display:block;line-height:1}
+.tscore small{font-size:.7rem;font-weight:800;color:var(--ink2)}
+.tctrl{display:flex;gap:4px;margin-top:4px;justify-content:flex-end}
+.tctrl button{width:28px;height:28px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;font-weight:900}
+
+.modalbg{position:fixed;inset:0;background:rgba(29,43,54,.62);display:none;align-items:center;justify-content:center;padding:14px;z-index:60}
+.modalbg.on{display:flex}
+.modal{width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:18px;box-shadow:0 8px 0 var(--ink)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.evcard{text-align:center;padding:14px 8px}
+.evbadge{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--plum-l);color:var(--plum);border:2px solid var(--plum);font-size:.76rem;font-weight:900;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.evcard h2{font-size:1.65rem;margin-bottom:8px}
+.evcard p{font-size:1rem;line-height:1.45;color:var(--ink2);margin:0 0 14px}
+.targets{display:grid;gap:8px;margin-bottom:12px}
+.podium{display:grid;gap:10px;margin:14px 0}
+.prow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:2px solid var(--ink);background:#fff}
+.prow.first{background:var(--mustard-l);box-shadow:0 4px 0 var(--ink)}
+.prank{font-family:var(--display);font-size:1.5rem;width:36px;text-align:center}
+.qlist{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:290px;overflow:auto}
+.qitem{padding:10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:.82rem}
+.qitemtop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-weight:800;font-size:.84rem;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ==================== TELA DE CONFIGURAÇÃO ==================== -->
+<section id="setup" class="screen on">
+  <div class="wrap">
+    <div class="hero">
+      <div class="kicker">Revisão de Quarta-Feira • 6º Ano</div>
+      <h1>Desafio <span>Redação & Inglês</span></h1>
+      <p>Treine para a prova com 64 questões totalmente inéditas sobre Gêneros Textuais e Unit 6 de Inglês! Acerte para rolar o Dado (D6), faça combos e use cartas táticas para vencer.</p>
+      <svg class="deco" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <rect x="14" y="18" width="66" height="84" rx="12" fill="#FBE1DA" stroke="#1D2B36" stroke-width="3.5"/>
+        <path d="M28 40h38M28 56h38M28 72h24" stroke="#1D2B36" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="84" cy="78" r="24" fill="#DBEAFE" stroke="#1D2B36" stroke-width="3.5"/>
+        <text x="84" y="85" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="18" fill="#1D2B36">EN</text>
+      </svg>
+    </div>
+
+    <div class="card sec">
+      <h2>Equipes <small id="teamCountLbl">2 equipes</small></h2>
+      <div id="teamList"></div>
+      <button class="btn ghost sm" id="btnAddTeam">+ Adicionar equipe</button>
+    </div>
+
+    <div class="grid2 sec">
+      <div class="card">
+        <h2>Tamanho da Trilha</h2>
+        <div class="seg" id="sizeSeg">
+          <button data-size="30"><b>30</b><small>Rápida</small></button>
+          <button data-size="40" class="on"><b>40</b><small>Padrão</small></button>
+          <button data-size="50"><b>50</b><small>Maratona</small></button>
+        </div>
+        <div class="legend">
+          <span class="chip imp">Impulso +2</span>
+          <span class="chip bri">Atalho +4</span>
+          <span class="chip blk">Bloqueio -2</span>
+          <span class="chip ext">Turno Extra</span>
+          <span class="chip evt">Evento Surpresa</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cronômetros & Regras</h2>
+        <div style="display:grid;gap:12px">
+          <div>
+            <div class="kicker" style="margin-bottom:5px">Tempo da partida (min)</div>
+            <div class="stepper">
+              <button data-step="match" data-d="-5">−</button>
+              <label><input id="inpMatch" type="number" min="5" max="180" value="35"><span>min</span></label>
+              <button data-step="match" data-d="5">+</button>
+            </div>
+          </div>
+          <div>
+            <div class="kicker" style="margin-bottom:5px">Tempo de consulta (seg)</div>
+            <div class="stepper">
+              <button data-step="consult" data-d="-10">−</button>
+              <label><input id="inpConsult" type="number" min="15" max="300" value="45"><span>seg</span></label>
+              <button data-step="consult" data-d="10">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="chkRebound" checked>Rebote ativo</label>
+          <label class="chk"><input type="checkbox" id="chkTactics" checked>Cartas Táticas ativas</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <h2>Matérias & Tópicos da Prova <small id="poolCountLbl">64 questões</small></h2>
+      <div class="seg" id="subjSeg">
+        <button data-subj="all" class="on">Todas<small id="cntAll">64</small></button>
+        <button data-subj="Redação">Redação<small id="cntRed">32</small></button>
+        <button data-subj="Inglês">Inglês<small id="cntIng">32</small></button>
+      </div>
+      <div class="tchips" id="topicChips"></div>
+      <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="linkbtn" id="btnAllTopics">Selecionar todos os tópicos</button>
+        <button class="linkbtn" id="btnOpenQMan">Gerenciar banco de questões</button>
+        <button class="linkbtn" id="btnOpenRulesSetup">Ver regras do jogo</button>
+      </div>
+    </div>
+
+    <div class="startbar">
+      <div class="muted" id="setupHint" style="font-weight:700;font-size:.86rem"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn warn lg" id="btnResume" style="display:none">Continuar Partida</button>
+        <button class="btn primary lg" id="btnStart">Iniciar Desafio</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TELA DO JOGO ==================== -->
+<section id="game" class="screen">
+  <header class="hud">
+    <div class="brand">Desafio <span>6º Ano</span></div>
+    <button class="htimer" id="hudTimer" title="Pausar/Retomar cronômetro">
+      <span id="hudTimerIco"></span>
+      <b id="hudTimerTxt">35:00</b>
+    </button>
+    <button class="hturn" id="hudTurn">
+      <span id="hudTurnPawn"></span>
+      <span class="txt"><small id="hudTurnSub">Rodada 1</small><b id="hudTurnName">Equipe 1</b></span>
+    </button>
+    <button class="hconsult" id="hudConsult" title="Iniciar/Reiniciar consulta">
+      <i id="hudConsultBar"></i>
+      <span id="hudConsultTxt">45s</span>
+    </button>
+    <button class="hico" id="btnMute" title="Som"></button>
+    <button class="hico" id="btnRulesGame" title="Regras"></button>
+    <button class="hico" id="btnEndGame" title="Encerrar partida"></button>
+  </header>
+
+  <main class="layout">
+    <div id="v-board" class="view active">
+      <div class="bhead">
+        <h2>Trilha da <span>Revisão</span></h2>
+        <div class="count" id="boardMeta">40 casas • 64 questões</div>
+      </div>
+      <div class="board" id="boardGrid"></div>
+      <div class="logbox">
+        <h3>Diário da Partida</h3>
+        <div class="loglist" id="logList"></div>
+      </div>
+    </div>
+
+    <div class="rightcol">
+      <div id="v-card" class="view">
+        <div id="qArea"></div>
+      </div>
+      <div id="v-teams" class="view">
+        <div class="bhead" style="margin-bottom:8px">
+          <h2>Placar & <span>Cartas</span></h2>
+          <div class="count" id="turnCounter">Rodada 1</div>
+        </div>
+        <div id="teamsBoard"></div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="tabs" id="mobileTabs">
+    <button data-tab="v-board" class="on"><span class="ico-slot" data-i="map"></span>Tabuleiro</button>
+    <button data-tab="v-card"><span class="ico-slot" data-i="card"></span>Questão<i class="dot" id="cardDot"></i></button>
+    <button data-tab="v-teams"><span class="ico-slot" data-i="users"></span>Equipes</button>
+  </nav>
+</section>
+
+<!-- ==================== MODAIS ==================== -->
+<div class="modalbg" id="modalRules">
+  <div class="modal">
+    <div class="mhead">
+      <h2>Regras do Desafio (6º Ano)</h2>
+      <button class="iconbtn" data-close="modalRules">✕</button>
+    </div>
+    <div style="display:grid;gap:10px;font-size:.91rem;line-height:1.45">
+      <div><b>1. Questão e Dado (D6):</b> Na sua vez, puxe uma questão de Redação ou Inglês. Acertando, role o Dado (1 a 6) para avançar o número sorteado de casas.</div>
+      <div><b>2. Combo (Sequência):</b> 2 acertos seguidos garantem <b>+1 casa</b> extra no dado; 3 ou mais acertos seguidos garantem <b>+2 casas</b> extras. Errar zera o combo.</div>
+      <div><b>3. Rebote:</b> Se a equipe errar, a alternativa escolhida fica riscada e a próxima equipe pode tentar o Rebote para rolar o dado e avançar.</div>
+      <div><b>4. Cartas Táticas:</b> Cada equipe começa com 1 de cada:
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li><b>50/50:</b> elimina 2 alternativas erradas, deixando só 2 opções na tela.</li>
+          <li><b>Turbina (+3):</b> ativa antes de confirmar; se acertar, soma +3 ao dado.</li>
+          <li><b>Escudo:</b> bloqueia automaticamente um recuo de Bloqueio (-2) ou Evento negativo.</li>
+        </ul>
+      </div>
+      <div><b>5. Casas Especiais:</b>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li><b>Impulso (+2):</b> avança 2 casas extras.</li>
+          <li><b>Atalho (+4):</b> avança 4 casas extras.</li>
+          <li><b>Bloqueio (-2):</b> recua 2 casas (o Escudo protege).</li>
+          <li><b>Turno Extra:</b> joga outra rodada seguida.</li>
+          <li><b>Evento Surpresa:</b> sorteia uma das 8 cartas especiais de Redação e Inglês!</li>
+        </ul>
+      </div>
+      <div><b>6. Vitória:</b> Vence quem chegar à Meta (casa final) ou quem estiver mais à frente ao acabar o tempo (desempate por número de acertos).</div>
+    </div>
+  </div>
+</div>
+
+<div class="modalbg" id="modalEvent">
+  <div class="modal">
+    <div class="evcard" id="eventContent"></div>
+  </div>
+</div>
+
+<div class="modalbg" id="modalPodium">
+  <div class="modal">
+    <div class="mhead">
+      <h2>Pódio Final</h2>
+      <button class="iconbtn" data-close="modalPodium">✕</button>
+    </div>
+    <div id="podiumSub" class="muted" style="font-weight:700"></div>
+    <div class="podium" id="podiumList"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary block" id="btnPlayAgain">Nova Partida</button>
+      <button class="btn ghost block" id="btnBackSetup">Voltar à Configuração</button>
+    </div>
+  </div>
+</div>
+
+<div class="modalbg" id="modalQMan">
+  <div class="modal">
+    <div class="mhead">
+      <h2>Banco de Questões (<span id="qManTotal">64</span>)</h2>
+      <button class="iconbtn" data-close="modalQMan">✕</button>
+    </div>
+    <div style="display:grid;gap:8px">
+      <div class="grid2">
+        <select id="nqSubj" class="inp">
+          <option value="Redação">Redação</option>
+          <option value="Inglês">Inglês</option>
+        </select>
+        <select id="nqTopic" class="inp"></select>
+      </div>
+      <textarea id="nqText" class="inp" placeholder="Enunciado da questão..."></textarea>
+      <input id="nqO0" class="inp" placeholder="Alternativa A">
+      <input id="nqO1" class="inp" placeholder="Alternativa B">
+      <input id="nqO2" class="inp" placeholder="Alternativa C">
+      <input id="nqO3" class="inp" placeholder="Alternativa D">
+      <div class="grid2">
+        <select id="nqAns" class="inp">
+          <option value="0">Correta: A</option>
+          <option value="1">Correta: B</option>
+          <option value="2">Correta: C</option>
+          <option value="3">Correta: D</option>
+        </select>
+        <input id="nqExp" class="inp" placeholder="Explicação do gabarito">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary sm" id="btnAddQ">Adicionar questão</button>
+        <button class="btn ghost sm" id="btnExportQ">Exportar JSON</button>
+        <button class="btn ghost sm" id="btnImportQ">Importar JSON</button>
+        <input type="file" id="fileImportQ" accept=".json" style="display:none">
+      </div>
+    </div>
+    <div class="qlist" id="qManList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   TÓPICOS E BANCO DE 64 QUESTÕES INÉDITAS (32 REDAÇÃO + 32 INGLÊS)
+   ========================================================================== */
+const TOPICS=[
+  {id:"Biografia",materia:"Redação"},
+  {id:"Autobiografia",materia:"Redação"},
+  {id:"Artigo de Opinião",materia:"Redação"},
+  {id:"Anúncio Publicitário",materia:"Redação"},
+  {id:"Free-Time Activities",materia:"Inglês"},
+  {id:"How often...? & Simple Present",materia:"Inglês"},
+  {id:"Adverbs of Frequency",materia:"Inglês"},
+  {id:"Reading, Imperative & Vox Pop",materia:"Inglês"}
+];
+
+const BASE_QUESTIONS=[
+  /* -------------------- REDAÇÃO: BIOGRAFIA (8) -------------------- */
+  {id:"red-01",materia:"Redação",topico:"Biografia",enunciado:"Leia o trecho:\n\"Alberto Santos Dumont nasceu em Minas Gerais, em 1873. Ainda jovem, mudou-se para Paris, onde construiu balões dirigíveis e realizou o famoso voo do 14-Bis em 1906.\"\n\nEsse texto é classificado como biografia porque:",alternativas:["relata fatos reais da vida de uma pessoa importante, escritos em 3ª pessoa por outro autor.","defende uma opinião pessoal sobre o preço das passagens aéreas atuais.","convence o leitor a comprar ingressos para um museu de aviação.","narra em 1ª pessoa as lembranças secretas da infância do próprio inventor."],correta:0,explicacao:"A biografia apresenta acontecimentos reais da trajetória de alguém (Santos Dumont), escritos por outra pessoa (o biógrafo) com verbos na 3ª pessoa (nasceu, mudou-se, construiu)."},
+  {id:"red-02",materia:"Redação",topico:"Biografia",enunciado:"A palavra \"biografia\" tem origem grega, formada pelos elementos \"bio\" + \"grafia\". O significado desses termos corresponde, respectivamente, a:",alternativas:["futuro e desenho.","vida e escrita.","opinião e jornal.","propaganda e imagem."],correta:1,explicacao:"Em grego, \"bio\" significa vida e \"grafia\" significa escrita; portanto, biografia quer dizer literalmente \"escrita da vida\"."},
+  {id:"red-03",materia:"Redação",topico:"Biografia",enunciado:"Leia o fragmento sobre a cientista Marie Curie:\n\"Marie Curie formou-se em Física na França, descobriu os elementos rádio e polônio e recebeu dois Prêmios Nobel ao longo de sua carreira.\"\n\nQual tempo verbal predomina nesse relato biográfico?",alternativas:["Futuro do presente (formará, receberá).","Modo imperativo (forme, descubra).","Pretérito do indicativo (passado), narrando conquistas já realizadas.","Presente contínuo para indicar ações inventadas."],correta:2,explicacao:"Biografias utilizam predominantemente verbos no passado (pretérito: formou-se, descobriu, recebeu) para narrar fatos concretos da trajetória do biografado."},
+  {id:"red-04",materia:"Redação",topico:"Biografia",enunciado:"Um estudante recebeu a tarefa de escrever a biografia da jogadora de futebol Marta. Para seguir fielmente as características desse gênero, ele deve:",alternativas:["inventar um campeonato em outro planeta para deixar o texto mais engraçado.","pesquisar datas, cidades, clubes e conquistas reais e escrever em 3ª pessoa.","escrever o texto fingindo ser a própria Marta falando em 1ª pessoa.","criar um slogan curto com verbos no imperativo para vender chuteiras."],correta:1,explicacao:"A biografia é um texto de não ficção baseado em fatos pesquisados e reais, narrado em 3ª pessoa pelo biógrafo."},
+  {id:"red-05",materia:"Redação",topico:"Biografia",enunciado:"Leia as duas frases:\nI. \"Tarsila do Amaral pintou o quadro Abaporu em 1928.\"\nII. \"Em 1922, ela já participava do movimento modernista brasileiro.\"\n\nEm uma biografia, a presença de datas exatas e pronomes como \"ela\" reforça:",alternativas:["a linguagem objetiva e a organização cronológica em 3ª pessoa.","o caráter íntimo e confessional de um diário secreto.","a intenção de convencer o leitor a comprar tintas artísticas.","a existência de um debate polêmico com tese e contra-argumento."],correta:0,explicacao:"Datas precisas, fatos verificáveis e pronomes de 3ª pessoa (ela) são marcas típicas da linguagem objetiva e cronológica da biografia."},
+  {id:"red-06",materia:"Redação",topico:"Biografia",enunciado:"Em uma biografia sobre o piloto Ayrton Senna, qual título seria o mais adequado ao gênero?",alternativas:["Compre já o seu boné oficial com 50% de desconto!","Por que o trânsito das grandes cidades precisa de mais ciclovias?","Ayrton Senna: a trajetória do tricampeão mundial de Fórmula 1.","Meu primeiro dia na pista: como eu aprendi a dirigir kart."],correta:2,explicacao:"O título \"Ayrton Senna: a trajetória do tricampeão mundial de Fórmula 1\" anuncia o relato em 3ª pessoa da vida e das conquistas do biografado."},
+  {id:"red-07",materia:"Redação",topico:"Biografia",enunciado:"Qual das opções apresenta uma característica que NÃO pertence ao gênero biografia?",alternativas:["Narração de fatos reais sobre uma personalidade.","Uso predominante da 3ª pessoa gramatical.","Coincidência obrigatória entre autor, narrador e personagem principal.","Organização dos acontecimentos em sequência temporal (linha do tempo)."],correta:2,explicacao:"A coincidência entre autor, narrador e protagonista ocorre na autobiografia, e não na biografia (que é escrita por outra pessoa)."},
+  {id:"red-08",materia:"Redação",topico:"Biografia",enunciado:"Observe a sequência de parágrafos de um texto:\n1º parágrafo: nascimento de Frida Kahlo no México (1907).\n2º parágrafo: acidente de ônibus na adolescência e início na pintura.\n3º parágrafo: reconhecimento internacional e legado artístico.\n\nEssa estrutura demonstra que o texto segue:",alternativas:["uma ordem cronológica típica de biografias.","uma estrutura de anúncio com slogan e logotipo.","uma receita culinária em etapas numeradas.","uma lista de argumentos para um debate escolar."],correta:0,explicacao:"Acompanhar nascimento, juventude, maturidade e legado em ordem de tempo é a organização cronológica característica da biografia."},
+
+  /* -------------------- REDAÇÃO: AUTOBIOGRAFIA (8) -------------------- */
+  {id:"red-09",materia:"Redação",topico:"Autobiografia",enunciado:"Leia o relato abaixo:\n\"Mudei de escola aos dez anos e confesso que senti um frio enorme na barriga no primeiro dia. Hoje, percebo que aquela mudança me ensinou a fazer novas amizades.\"\n\nEsse texto é uma autobiografia principalmente porque:",alternativas:["apresenta apenas datas históricas sem nenhum sentimento pessoal.","foi escrito pela própria pessoa que viveu a experiência, em 1ª pessoa e tom reflexivo.","tenta vender uniformes escolares usando frases curtas.","critica uma lei educacional com gráficos e estatísticas."],correta:1,explicacao:"O relato usa verbos e pronomes em 1ª pessoa (Mudei, confesso, senti, percebo, me) e expressa sentimentos pessoais de quem viveu a história."},
+  {id:"red-10",materia:"Redação",topico:"Autobiografia",enunciado:"No termo \"autobiografia\", o acréscimo do prefixo \"auto-\" indica que:",alternativas:["o texto foi escrito automaticamente por um computador.","a história fala exclusivamente sobre automóveis antigos.","a própria pessoa escreve sobre a sua própria vida.","o relato precisa ter exatamente cem páginas."],correta:2,explicacao:"\"Auto\" significa \"próprio / de si mesmo\". Na autobiografia, o indivíduo narra sua própria trajetória."},
+  {id:"red-11",materia:"Redação",topico:"Autobiografia",enunciado:"Reescreva a frase biográfica a seguir como se fosse parte de uma AUTOBIOGRAFIA:\n\"Lucas aprendeu a nadar com sua tia e venceu sua primeira medalha aos onze anos.\"",alternativas:["\"Aprendi a nadar com minha tia e venci minha primeira medalha aos onze anos.\"","\"Aprende a nadar com tua tia para vencer medalhas!\"","\"Eles aprenderam a nadar com suas tias e venceram medalhas.\"","\"Lucas aprenderia a nadar se tivesse uma piscina em casa.\""],correta:0,explicacao:"Passando para a 1ª pessoa do singular (eu), os verbos viram \"Aprendi\" e \"venci\", e os pronomes possessivos passam para \"minha\"."},
+  {id:"red-12",materia:"Redação",topico:"Autobiografia",enunciado:"Em qual frase encontramos marcas linguísticas exclusivas de uma autobiografia?",alternativas:["\"Ela publicou seu primeiro livro de contos aos vinte anos.\"","\"Descobra o prazer de ler um bom romance neste feriado!\"","\"A leitura frequente melhora o vocabulário de toda a sociedade.\"","\"Nunca esquecerei a emoção que senti quando terminei meu primeiro desenho.\""],correta:3,explicacao:"\"Esquecerei\", \"senti\", \"terminei\" e \"meu\" estão na 1ª pessoa do singular com tom memorialístico, próprio da autobiografia."},
+  {id:"red-13",materia:"Redação",topico:"Autobiografia",enunciado:"Na autobiografia, existe uma relação especial entre autor, narrador e protagonista. Sobre esses três papéis, é correto afirmar que:",alternativas:["são três pessoas completamente diferentes que nunca se conheceram.","o autor é um jornalista, o narrador é um robô e o protagonista é um ator.","todos correspondem à mesma pessoa real que escreve e viveu os fatos.","não existe narrador em textos autobiográficos."],correta:2,explicacao:"A marca definidora da autobiografia é a identidade entre autor, narrador e personagem principal (todos são o mesmo indivíduo)."},
+  {id:"red-14",materia:"Redação",topico:"Autobiografia",enunciado:"Leia o fragmento:\n\"Cresci ouvindo as histórias do meu pai sobre o mar. Em minha memória, o som das ondas sempre se mistura ao riso da nossa família na varanda.\"\n\nComparado a uma biografia enciclopédica, esse trecho destaca-se pelo tom:",alternativas:["frio, impessoal e exclusivamente estatístico.","íntimo, subjetivo e carregado de afetividade.","apelativo, voltado à venda de casas na praia.","polêmico, exigindo a criação de novas leis marítimas."],correta:1,explicacao:"A autobiografia valoriza a subjetividade, as memórias afetivas e o olhar íntimo de quem recorda a própria vida."},
+  {id:"red-15",materia:"Redação",topico:"Autobiografia",enunciado:"Se um escritor famoso transforma sua autobiografia em uma biografia escrita por um historiador, qual mudança gramatical será obrigatória no texto?",alternativas:["Trocar verbos do passado por verbos no imperativo.","Passar os pronomes e verbos da 1ª pessoa (eu/meu) para a 3ª pessoa (ele/seu).","Retirar todos os nomes de cidades e anos citados na história.","Substituir os parágrafos narrativos por um slogan curto."],correta:1,explicacao:"Enquanto a autobiografia exige 1ª pessoa (eu, meu), a biografia escrita por um terceiro utiliza predominantemente a 3ª pessoa (ele/ela, seu/sua)."},
+  {id:"red-16",materia:"Redação",topico:"Autobiografia",enunciado:"Qual das situações abaixo resultaria na produção de uma autobiografia?",alternativas:["Um repórter escreve a história de vida de uma cantora premiada.","Uma estudante de 12 anos escreve um relato sobre sua infância, sua família e seus sonhos para o futuro.","Um publicitário cria um cartaz para anunciar uma feira de ciências.","Um colunista publica um texto defendendo a reciclagem obrigatória no bairro."],correta:1,explicacao:"Quando a própria estudante escreve sobre sua infância, família e sonhos em 1ª pessoa, produz uma autobiografia."},
+
+  /* -------------------- REDAÇÃO: ARTIGO DE OPINIÃO (8) -------------------- */
+  {id:"red-17",materia:"Redação",topico:"Artigo de Opinião",enunciado:"Leia o trecho de um texto publicado em um jornal escolar:\n\"Oferecer frutas e alimentos naturais na cantina da escola é essencial para melhorar a saúde e o rendimento dos alunos nas aulas.\"\n\nNa estrutura do artigo de opinião, essa frase desempenha o papel de:",alternativas:["tese, pois apresenta o ponto de vista central defendido pelo autor.","slogan comercial de um supermercado de bairro.","relato biográfico sobre a vida de um nutricionista.","conclusão sem relação com o tema discutido."],correta:0,explicacao:"A tese é a ideia central ou opinião clara que o articulista assume na introdução e defenderá ao longo do texto."},
+  {id:"red-18",materia:"Redação",topico:"Artigo de Opinião",enunciado:"Qual é a ordem estrutural clássica das três partes de um artigo de opinião?",alternativas:["Slogan, logotipo e preço promocional.","Nascimento, infância e velhice do autor.","Introdução (tema e tese), Desenvolvimento (argumentos) e Conclusão (retomada/proposta).","Lista de ingredientes, modo de preparo e tempo de forno."],correta:2,explicacao:"O artigo de opinião organiza-se em Introdução (tema + tese), Desenvolvimento (argumentação consistente) e Conclusão (síntese e reflexão ou proposta)."},
+  {id:"red-19",materia:"Redação",topico:"Artigo de Opinião",enunciado:"Um articulista defende a criação de mais ciclovias na cidade. Qual frase abaixo funciona melhor como um ARGUMENTO consistente para sustentar essa tese?",alternativas:["\"Eu acho bicicletas muito bonitas e coloridas, então todos deveriam gostar.\"","\"Segundo dados municipais, cidades que ampliaram ciclovias reduziram em 25% os congestionamentos e a poluição do ar.\"","\"Compre sua bicicleta esportiva em até dez vezes sem juros!\"","\"Quando eu tinha sete anos, caí da minha bicicleta azul na praça.\""],correta:1,explicacao:"Um bom argumento fundamenta a tese com dados concretos, causas e consequências — e não apenas gostos pessoais sem justificativa."},
+  {id:"red-20",materia:"Redação",topico:"Artigo de Opinião",enunciado:"Por que o artigo de opinião costuma ser sempre ASSINADO pelo autor no jornal ou portal de notícias?",alternativas:["Porque o autor se responsabiliza pelo ponto de vista pessoal defendido no texto.","Porque jornais proíbem textos com mais de três linhas sem autógrafo.","Porque o artigo de opinião é sempre uma autobiografia secreta.","Para indicar o endereço da loja onde o produto será vendido."],correta:0,explicacao:"Diferente de notícias impessoais, o artigo de opinião expressa o posicionamento individual do articulista, que assina o texto assumindo responsabilidade por suas ideias."},
+  {id:"red-21",materia:"Redação",topico:"Artigo de Opinião",enunciado:"Assinale a alternativa que apresenta um tema ADEQUADO para a escrita de um artigo de opinião:",alternativas:["O passo a passo para dobrar um avião de papel.","A lista de compras da semana de uma família.","O limite de tempo diário para crianças e adolescentes usarem telas e redes sociais.","As datas de nascimento e morte de um cientista do século XVII."],correta:2,explicacao:"O artigo de opinião trata de temas atuais, relevantes e polêmicos que admitem diferentes pontos de vista, como o uso de telas por jovens."},
+  {id:"red-22",materia:"Redação",topico:"Artigo de Opinião",enunciado:"Leia o parágrafo final de um artigo sobre preservação de praças públicas:\n\"Portanto, cuidar das praças é dever tanto da prefeitura quanto dos moradores. Promover mutirões de limpeza e instalar mais lixeiras são caminhos simples para devolver esses espaços às famílias.\"\n\nEsse trecho corresponde à:",alternativas:["conclusão, pois retoma a ideia principal e apresenta uma proposta de solução.","introdução biográfica de um morador do bairro.","manchete de um anúncio publicitário de móveis de jardim.","narrativa ficcional sem posicionamento crítico."],correta:0,explicacao:"Conectivos como \"Portanto\" introduzem a conclusão, retomando a tese e sugerindo medidas práticas ou reflexões finais."},
+  {id:"red-23",materia:"Redação",topico:"Artigo de Opinião",enunciado:"Qual é a diferença entre um FATO e uma OPINIÃO dentro de um texto argumentativo?",alternativas:["Fato é algo comprovável na realidade; opinião é o julgamento ou ponto de vista de alguém sobre esse fato.","Fato é sempre inventado; opinião é sempre um número matemático.","Não existe nenhuma diferença entre fato e opinião na língua portuguesa.","Fato só aparece em anúncios e opinião só aparece em biografias."],correta:0,explicacao:"Um fato pode ser verificado objetivamente (ex.: \"A escola tem 400 alunos\"); a opinião é a avaliação pessoal sobre ele (ex.: \"O recreio deveria ser maior\")."},
+  {id:"red-24",materia:"Redação",topico:"Artigo de Opinião",enunciado:"Sobre a linguagem utilizada no artigo de opinião, é correto afirmar que ela costuma ser:",alternativas:["cheia de gírias inventadas e sem preocupação com a clareza.","formal, clara e persuasiva, podendo ser escrita em 1ª ou 3ª pessoa.","composta exclusivamente por imagens sem nenhuma palavra.","limitada a versos rimados sobre sentimentos amorosos."],correta:1,explicacao:"O artigo de opinião adota registro formal (norma-padrão), clareza argumentativa e pode usar tanto a 1ª pessoa (\"acredito\", \"devemos\") quanto a 3ª pessoa."},
+
+  /* -------------------- REDAÇÃO: ANÚNCIO PUBLICITÁRIO (8) -------------------- */
+  {id:"red-25",materia:"Redação",topico:"Anúncio Publicitário",enunciado:"Leia o texto de um cartaz afixado em uma escola:\n\"Água é vida! Feche a torneira ao escovar os dentes e economize até 12 litros por minuto. Participe desta mudança!\"\n\nEsse anúncio publicitário tem como principal objetivo:",alternativas:["vender escovas de dentes importadas com desconto.","convencer o público a aderir a uma campanha de conscientização ambiental.","narrar a biografia do inventor da torneira.","apresentar um debate acadêmico longo sobre hidrografia."],correta:1,explicacao:"Nem todo anúncio vende um produto: anúncios institucionais ou comunitários buscam convencer o público a aderir a uma ideia ou hábito positivo."},
+  {id:"red-26",materia:"Redação",topico:"Anúncio Publicitário",enunciado:"Observe a frase de um anúncio de bicicletas:\n\"Pedale mais leve, descubra novos caminhos! Bike Vento — Liberdade sobre duas rodas.\"\n\nOs verbos \"Pedale\" e \"descubra\" estão no modo imperativo com a intenção de:",alternativas:["narrar ações que aconteceram há cinquenta anos.","interpelar diretamente o leitor, estimulando-o a agir ou comprar.","indicar dúvida sobre o funcionamento da bicicleta.","descrever a rotina de um ciclista em 3ª pessoa."],correta:1,explicacao:"O modo imperativo (Pedale, Descubra, Compre, Aproveite) é marca clássica da linguagem apelativa dos anúncios para convidar o público à ação."},
+  {id:"red-27",materia:"Redação",topico:"Anúncio Publicitário",enunciado:"No mesmo anúncio da questão anterior, a expressão curta e marcante \"Liberdade sobre duas rodas\" funciona como:",alternativas:["tese de um artigo científico.","biografia da fábrica de bicicletas.","slogan da marca.","conclusão de uma reportagem policial."],correta:2,explicacao:"O slogan é a frase curta, criativa e fácil de lembrar que resume a identidade da marca ou campanha."},
+  {id:"red-28",materia:"Redação",topico:"Anúncio Publicitário",enunciado:"Dizemos que a maioria dos anúncios publicitários utiliza LINGUAGEM MISTA. O que significa linguagem mista?",alternativas:["Misturar português e japonês na mesma frase.","Combinar linguagem verbal (palavras) com linguagem não verbal (imagens, cores, símbolos).","Escrever metade do texto em biografia e metade em artigo de opinião.","Usar apenas letras minúsculas sem pontuação."],correta:1,explicacao:"Linguagem mista (ou multimodal) integra texto verbal (título, slogan) e elementos não verbais (fotografias, ilustrações, cores, logotipo) para aumentar o impacto persuasivo."},
+  {id:"red-29",materia:"Redação",topico:"Anúncio Publicitário",enunciado:"Em um anúncio de mochila escolar estampada com super-heróis, há a frase: \"Comece as aulas com superpoderes! Peça a sua na papelaria!\". Quem é o público-alvo principal dessa peça?",alternativas:["Crianças/estudantes e seus pais ou responsáveis.","Aposentados interessados em jardinagem.","Pilotos de aviação comercial.","Médicos veterinários especializados em répteis."],correta:0,explicacao:"Todo anúncio é planejado para um público-alvo específico; a linguagem lúdica de super-heróis e a menção às aulas miram estudantes e suas famílias."},
+  {id:"red-30",materia:"Redação",topico:"Anúncio Publicitário",enunciado:"Qual elemento visual de um anúncio permite que o consumidor reconheça instantaneamente a marca ou empresa, mesmo antes de ler o texto inteiro?",alternativas:["O parágrafo de desenvolvimento.","O logotipo (símbolo gráfico da marca).","A linha do tempo cronológica.","A nota de rodapé bibliográfica."],correta:1,explicacao:"O logotipo é o sinal visual distintivo da marca, essencial para a identificação rápida nos anúncios."},
+  {id:"red-31",materia:"Redação",topico:"Anúncio Publicitário",enunciado:"Leia a frase: \"Proteja quem você ama: leve seu cão e gato ao posto de vacinação neste domingo!\". Qual verbo NÃO está no modo imperativo?",alternativas:["Proteja.","Leve.","Ama.","Todos os três estão no imperativo."],correta:2,explicacao:"\"Proteja\" e \"leve\" estão no imperativo (orientação/convite); já \"ama\" está no presente do indicativo (\"quem você ama\")."},
+  {id:"red-32",materia:"Redação",topico:"Anúncio Publicitário",enunciado:"Onde os anúncios publicitários costumam circular no dia a dia?",alternativas:["Apenas em dicionários antigos de biblioteca.","Em outdoors, TV, revistas, rádios, sites e redes sociais.","Exclusivamente em provas escolares de matemática.","Somente em livros de autobiografias históricas."],correta:1,explicacao:"Os anúncios publicitários são feitos para alcançar grande público, circulando em mídias impressas, digitais, televisivas e urbanas (outdoors/cartazes)."},
+
+  /* -------------------- INGLÊS: FREE-TIME ACTIVITIES (8) -------------------- */
+  {id:"ing-01",materia:"Inglês",topico:"Free-Time Activities",enunciado:"Complete the sentences with the correct verbs (play / do / go):\nI. My cousins _____ volleyball at the beach.\nII. I _____ gymnastics every Tuesday.\nIII. Let's _____ to the park this afternoon!",alternativas:["do / play / go","play / do / go","go / do / play","play / go / do"],correta:1,explicacao:"Usamos \"play volleyball\" (esportes com bola), \"do gymnastics\" (ginástica/artes marciais) e \"go to the park\" (ir a um lugar)."},
+  {id:"ing-02",materia:"Inglês",topico:"Free-Time Activities",enunciado:"Read the clue:\n\"I put on my headphones, close my eyes, and enjoy my favorite songs.\"\nWhich free-time activity is this?",alternativas:["Read books.","Watch TV.","Listen to music.","Play with a pet."],correta:2,explicacao:"Usar fones de ouvido (headphones) e curtir músicas favoritas descreve a atividade \"listen to music\"."},
+  {id:"ing-03",materia:"Inglês",topico:"Free-Time Activities",enunciado:"Which option shows an INCORRECT verb + activity combination (collocation) from Unit 6?",alternativas:["Play computer games.","Do swimming.","Go to the mall.","Talk to parents."],correta:1,explicacao:"Em inglês, não dizemos \"do swimming\"; a combinação correta da Unidade 6 é \"go swimming\"."},
+  {id:"ing-04",materia:"Inglês",topico:"Free-Time Activities",enunciado:"Choose the best verb to complete both phrases:\n\"______ the guitar\" and \"______ with a pet\".",alternativas:["Do.","Go.","Play.","Watch."],correta:2,explicacao:"O verbo \"play\" significa tanto tocar um instrumento (play the guitar) quanto brincar (play with a pet)."},
+  {id:"ing-05",materia:"Inglês",topico:"Free-Time Activities",enunciado:"Sofia says: \"In my free time, I love using pencils, markers, and paper to create cartoons.\"\nWhat does Sofia like to do?",alternativas:["Go swimming.","Draw.","Do judo.","Go to the mall."],correta:1,explicacao:"Usar lápis, canetinhas e papel para criar desenhos refere-se ao verbo \"draw\" (desenhar)."},
+  {id:"ing-06",materia:"Inglês",topico:"Free-Time Activities",enunciado:"Read the sentence in Portuguese and pick the correct English match:\n\"Nos fins de semana, eu converso com meus pais e saio com meus amigos.\"",alternativas:["On weekends, I talk to my parents and hang out with my friends.","On weekends, I listen to my parents and draw with my friends.","On weekends, I watch my parents and do judo with my friends.","On weekends, I read my parents and go swimming with my friends."],correta:0,explicacao:"\"Talk to parents\" = conversar com os pais; \"hang out with friends\" = sair / passar tempo com os amigos."},
+  {id:"ing-07",materia:"Inglês",topico:"Free-Time Activities",enunciado:"Which group contains ONLY activities that use the verb GO?",alternativas:["swimming / to the park / to the mall","judo / gymnastics / volleyball","books / TV / music","the guitar / computer games / with a pet"],correta:0,explicacao:"Com o verbo \"go\", formamos: go swimming, go to the park e go to the mall."},
+  {id:"ing-08",materia:"Inglês",topico:"Free-Time Activities",enunciado:"Lucas loves animals. Every afternoon after homework, he throws a ball to his dog Rex in the backyard. Which activity from Unit 6 is he doing?",alternativas:["Doing gymnastics.","Playing with a pet.","Going to the mall.","Watching TV."],correta:1,explicacao:"Brincar com o cachorro no quintal corresponde à expressão \"play with a pet\"."},
+
+  /* -------------------- INGLÊS: HOW OFTEN & SIMPLE PRESENT (8) -------------------- */
+  {id:"ing-09",materia:"Inglês",topico:"How often...? & Simple Present",enunciado:"Complete the question correctly:\n\"How often ______ your parents go to the park?\"",alternativas:["does","is","do","are"],correta:2,explicacao:"\"Your parents\" equivale a \"they\" (plural). No Simple Present, usamos o auxiliar \"do\" com I/you/we/they."},
+  {id:"ing-10",materia:"Inglês",topico:"How often...? & Simple Present",enunciado:"Put the words in the right order to form a question:\nmusic / do / listen / How / you / often / to / ?",alternativas:["How often do you listen to music?","How do often you listen to music?","Do how often you listen to music?","How often you do listen to music?"],correta:0,explicacao:"A estrutura correta é: How often + do/does + sujeito + verbo base + complemento -> \"How often do you listen to music?\"."},
+  {id:"ing-11",materia:"Inglês",topico:"How often...? & Simple Present",enunciado:"Complete the sentence about Pedro (3rd person singular):\n\"Pedro ______ judo on Wednesdays and ______ out with his friends on Fridays.\"",alternativas:["do / hang","does / hangs","dos / hanges","does / hang"],correta:1,explicacao:"Na 3ª pessoa do singular (he = Pedro), \"do\" recebe -es (does) e \"hang out\" recebe -s (hangs out)."},
+  {id:"ing-12",materia:"Inglês",topico:"How often...? & Simple Present",enunciado:"Complete the question about Clara:\n\"How often ______ Clara ______ to the mall?\"",alternativas:["does / goes","do / go","does / go","do / goes"],correta:2,explicacao:"Com \"Clara\" (she), usamos o auxiliar \"does\", e o verbo principal fica na forma base sem -es: \"does Clara go\"."},
+  {id:"ing-13",materia:"Inglês",topico:"How often...? & Simple Present",enunciado:"Look at the question: \"How often does Maya watch cartoons?\"\nWhich reply answers the question appropriately?",alternativas:["\"In the living room.\"","\"She usually watches cartoons after school.\"","\"Yes, she is ten years old.\"","\"Because cartoons are funny.\""],correta:1,explicacao:"\"How often...?\" pergunta \"Com que frequência...?\"; portanto, a resposta precisa indicar frequência (usually) e conjugar o verbo na 3ª pessoa (watches)."},
+  {id:"ing-14",materia:"Inglês",topico:"How often...? & Simple Present",enunciado:"Choose the sentence that uses the third-person singular (-s / -es) CORRECTLY:",alternativas:["My sister watchs TV at night.","He go swimming every morning.","Bruno plays the guitar very well.","She do gymnastics at school."],correta:2,explicacao:"\"Play\" recebe -s (plays). As demais têm erros: o correto seria watches, goes e does."},
+  {id:"ing-15",materia:"Inglês",topico:"How often...? & Simple Present",enunciado:"Find the ONLY grammatically INCORRECT question below:",alternativas:["How often do they play computer games?","How often does your sister read books?","How often do we talk to our teachers?","How often does Lucas plays volleyball?"],correta:3,explicacao:"Quando usamos \"does\" na pergunta, o verbo principal NÃO leva -s. O correto é \"How often does Lucas play volleyball?\"."},
+  {id:"ing-16",materia:"Inglês",topico:"How often...? & Simple Present",enunciado:"Complete with the correct forms of the verbs in parentheses:\n\"My brother ______ (watch) movies and ______ (go) swimming on Saturdays.\"",alternativas:["watch / go","watches / goes","watchs / gos","watching / going"],correta:1,explicacao:"Verbos terminados em -ch (watch) e -o (go) recebem -es na 3ª pessoa do singular afirmativa: watches e goes."},
+
+  /* -------------------- INGLÊS: ADVERBS OF FREQUENCY (8) -------------------- */
+  {id:"ing-17",materia:"Inglês",topico:"Adverbs of Frequency",enunciado:"Read what Gabriel says:\n\"I hate horror movies! I have 0% interest in watching them.\"\nComplete the sentence: \"Gabriel ______ watches horror movies.\"",alternativas:["always","usually","sometimes","never"],correta:3,explicacao:"0% de frequência corresponde ao advérbio \"never\" (nunca)."},
+  {id:"ing-18",materia:"Inglês",topico:"Adverbs of Frequency",enunciado:"Read Emma's routine:\n\"Emma brushes her teeth and talks to her parents every single day — 7 days a week!\"\nWhich adverb best fits? \"Emma ______ talks to her parents.\"",alternativas:["rarely","never","always","sometimes"],correta:2,explicacao:"Algo que acontece todos os dias (100% do tempo) é expresso pelo advérbio \"always\" (sempre)."},
+  {id:"ing-19",materia:"Inglês",topico:"Adverbs of Frequency",enunciado:"Where should we place the adverb \"never\" in the sentence with the verb TO BE?\n\"Our teacher is sad in class.\"",alternativas:["Our teacher never is sad in class.","Our teacher is never sad in class.","Never our teacher is sad in class.","Our teacher is sad never in class."],correta:1,explicacao:"Regra de ouro: advérbios de frequência vêm DEPOIS do verbo to be (am, is, are) -> \"is never\"."},
+  {id:"ing-20",materia:"Inglês",topico:"Adverbs of Frequency",enunciado:"Choose the sentence with the CORRECT position of the adverb of frequency:",alternativas:["We are usually happy on Fridays.","We usually are happy on Fridays.","I go always to the park with my dog.","She listens rarely to pop music."],correta:0,explicacao:"Com o verbo to be (are), o advérbio vai depois (\"We are usually happy\"). Com verbos comuns, o advérbio deve vir antes (always go / rarely listens)."},
+  {id:"ing-21",materia:"Inglês",topico:"Adverbs of Frequency",enunciado:"Which adverb of frequency is flexible and can be placed before the main verb, at the beginning, OR at the end of a sentence (e.g., \"We play volleyball ______\")?",alternativas:["Never.","Always.","Sometimes.","Rarely."],correta:2,explicacao:"Conforme estudado na Unidade 6, \"sometimes\" é flexível e pode aparecer antes do verbo principal, no início ou no final da frase."},
+  {id:"ing-22",materia:"Inglês",topico:"Adverbs of Frequency",enunciado:"List the adverbs from MOST frequent (100%) to LEAST frequent (0%):",alternativas:["never → rarely → sometimes → usually → always","always → usually → sometimes → rarely → never","always → sometimes → usually → never → rarely","usually → always → rarely → sometimes → never"],correta:1,explicacao:"Atenção ao comando: do MAIS frequente (100%) ao MENOS frequente (0%) -> always, usually, sometimes, rarely, never."},
+  {id:"ing-23",materia:"Inglês",topico:"Adverbs of Frequency",enunciado:"Daniel plays computer games 5 or 6 days a week (about 80% of the time). Complete:\n\"Daniel ______ plays computer games.\"",alternativas:["never","rarely","usually","always"],correta:2,explicacao:"Cerca de 80% de frequência (na maioria dos dias, mas não 100%) corresponde a \"usually\" (geralmente)."},
+  {id:"ing-24",materia:"Inglês",topico:"Adverbs of Frequency",enunciado:"Choose the sentence that has a GRAMMATICAL MISTAKE in adverb placement:",alternativas:["I am always ready for English class.","Sometimes we go to the mall together.","They play never the guitar at school.","My sister rarely watches TV in the morning."],correta:2,explicacao:"Em \"They play never\", o advérbio veio depois de um verbo principal comum. O correto é antes do verbo: \"They never play the guitar\"."},
+
+  /* -------------------- INGLÊS: READING, IMPERATIVE & VOX POP (8) -------------------- */
+  {id:"ing-25",materia:"Inglês",topico:"Reading, Imperative & Vox Pop",enunciado:"Read this mini tip from a teen website:\n\"Put your smartphone away for one hour! Call a friend, go to the park, and play volleyball outdoors.\"\n\nWhat is the function of the verbs \"Put\", \"Call\", \"go\", and \"play\"?",alternativas:["They are in the imperative to give direct tips and suggestions.","They tell a biography about the past.","They ask questions about frequency.","They describe activities people never do."],correta:0,explicacao:"Verbos na forma base iniciando orientações (Put, Call, go, play) estão no modo imperativo para dar conselhos e sugestões diretas ao leitor."},
+  {id:"ing-26",materia:"Inglês",topico:"Reading, Imperative & Vox Pop",enunciado:"Read the excerpt:\n\"Don't spend your whole weekend looking at screens. Draw a comic strip, read an adventure story, or play with your pet!\"\n\nWhat can we INFER (read between the lines) about the author's opinion?",alternativas:["The author thinks teenagers should use cell phones all day.","The author believes creative and offline hobbies are great ways to enjoy free time.","The author hates pets and comic strips.","The author only likes playing computer games."],correta:1,explicacao:"Ao recomendar pausar as telas e propor desenhar, ler ou brincar com pets, inferimos que o autor valoriza atividades criativas e fora das telas."},
+  {id:"ing-27",materia:"Inglês",topico:"Reading, Imperative & Vox Pop",enunciado:"A TV reporter walks in a busy park with a microphone and asks five different teenagers: \"How often do you read books?\". Each teen gives a short, spontaneous answer.\n\nThis type of interview is called:",alternativas:["an autobiography.","a vox pop.","a dictionary.","a science report."],correta:1,explicacao:"\"Vox pop\" (do latim vox populi, \"voz do povo\") é exatamente a entrevista curta e espontânea feita na rua com pessoas comuns."},
+  {id:"ing-28",materia:"Inglês",topico:"Reading, Imperative & Vox Pop",enunciado:"Read the tip:\n\"Visit your grandparents: Ask them about games they played when they were your age. You will laugh and learn amazing stories!\"\n\nAccording to the passage, why is visiting grandparents fun?",alternativas:["Because they always buy expensive video games.","Because you can hear funny and interesting stories about the past.","Because they live inside the school library.","Because you never have to talk to them."],correta:1,explicacao:"O texto afirma que perguntar sobre as brincadeiras antigas dos avós rende risadas e histórias incríveis (\"laugh and learn amazing stories\")."},
+  {id:"ing-29",materia:"Inglês",topico:"Reading, Imperative & Vox Pop",enunciado:"What does the Latin expression \"vox populi\" (origin of the term \"vox pop\") mean?",alternativas:["Voice of the people (voz do povo).","Book of the summer (livro do verão).","Time to play (hora de brincar).","News of the school (notícias da escola)."],correta:0,explicacao:"\"Vox populi\" vem do latim e significa literalmente \"voz do povo\", originando o termo jornalístico \"vox pop\"."},
+  {id:"ing-30",materia:"Inglês",topico:"Reading, Imperative & Vox Pop",enunciado:"Read this title of a webpage: \"Cool Weekend! 4 Easy Ideas to Have Fun Without Spending Money\".\nWho is the likely target audience and genre of this text?",alternativas:["A formal medical report for hospital doctors.","An online article with tips for young people/teens.","A biography about a 19th-century king.","A shopping receipt from a supermarket."],correta:1,explicacao:"Títulos numerados com dicas leves e diretas (\"4 Easy Ideas...\") caracterizam artigos on-line (online articles) voltados a jovens e adolescentes."},
+  {id:"ing-31",materia:"Inglês",topico:"Reading, Imperative & Vox Pop",enunciado:"In Reading Strategy (Unit 6), what does it mean to \"make an inference\" while reading an English text?",alternativas:["To translate only the title and skip the rest of the page.","To understand ideas that are NOT explicitly stated by reading between the lines using clues.","To count how many vowels appear in the first paragraph.","To memorize the page number of the textbook."],correta:1,explicacao:"Fazer inferências (make inferences) significa usar pistas do texto e conhecimento de mundo para compreender informações implícitas (ler nas entrelinhas)."},
+  {id:"ing-32",materia:"Inglês",topico:"Reading, Imperative & Vox Pop",enunciado:"Read the mini vox pop answer:\nInterviewer: \"What do you do on sunny afternoons?\"\nLeo: \"I take my goggles and towel and head straight to the club pool!\"\n\nWhat can we infer Leo does on sunny afternoons?",alternativas:["He goes swimming.","He plays computer games.","He watches TV in his bedroom.","He goes to the mall to buy books."],correta:0,explicacao:"Óculos de natação (goggles), toalha (towel) e piscina do clube (club pool) são pistas claras para inferir que ele pratica natação (goes swimming)."}
+];
+
+/* ==========================================================================
+   ÍCONES SVG, CORES, CARTAS DE EVENTO E ESTADO GLOBAL
+   ========================================================================== */
+const ICONS={
+  pen:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+  book:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2V5z"/><path d="M8 7h7M8 11h7"/></svg>',
+  globe:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>',
+  music:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  rocket:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>',
+  star:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15,9 22,9.5 16.5,14 18.2,21 12,17.2 5.8,21 7.5,14 2,9.5 9,9"/></svg>',
+  compass:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="16,8 14,14 8,16 10,10" fill="currentColor"/></svg>',
+  bolt:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10"/></svg>',
+  map:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3,6 9,3 15,6 21,3 21,18 15,21 9,18 3,21"/><path d="M9 3v15M15 6v15"/></svg>',
+  card:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  users:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 19a4.5 4.5 0 0 1 6-3"/></svg>',
+  play:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>',
+  pause:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg>',
+  vol:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor"/><path d="M18 8a5 5 0 0 1 0 8"/></svg>',
+  mute:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+  flag:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg>',
+  stop:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>',
+  repeat:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  spark:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg>'
+};
+
+const PAWN_ICONS=["pen","book","globe","music","rocket","star","compass","bolt"];
+const COLORS=["#0E7C7B","#E8553E","#D98A16","#2563EB","#6C4AB6","#2E9D5B","#C0396B","#4B5563"];
+const LETTERS=["A","B","C","D"];
+const STORE_STATE="desafio_6ano_quarta_state_v1";
+const STORE_CUSTOM_Q="desafio_6ano_quarta_customq_v1";
+
+/* 8 Cartas de Evento temáticas para 6º Ano (Redação & Inglês) */
+const EVENTS=[
+  {id:"inspiracao",title:"Slogan de Sucesso!",desc:"Sua campanha publicitária viralizou na escola: avance +3 casas imediatamente!",kind:"selfMove",val:3},
+  {id:"bloqueio",title:"Bloqueio Criativo",desc:"Esqueceu o argumento do artigo de opinião: recue 3 casas (o Escudo protege).",kind:"selfMove",val:-3},
+  {id:"troca",title:"Desafio Vox Pop",desc:"Escolha uma equipe adversária para recuar 3 casas (se ela tiver Escudo, o efeito será anulado).",kind:"targetMove",val:-3},
+  {id:"dupla",title:"Hang Out & Study!",desc:"Estudo em parceria: você e a equipe em último lugar avançam +2 casas!",kind:"coop",val:2},
+  {id:"revisao",title:"Revisão Relâmpago",desc:"Pegadinha de 3ª pessoa (does/plays): todas as outras equipes recuam 1 casa (Escudos protegem).",kind:"othersMove",val:-1},
+  {id:"turbina",title:"Dicionário Turbinado",desc:"Vocabulário afiado na Unit 6: você ganhou +1 carta Turbina (+3)!",kind:"gainCard",card:"turbo"},
+  {id:"escudo",title:"Tese Blindada",desc:"Seus argumentos são imbatíveis: você ganhou +1 carta Escudo!",kind:"gainCard",card:"shield"},
+  {id:"dica",title:"Dica de Ouro",desc:"Leitura nas entrelinhas (Inference): você ganhou +1 carta 50/50!",kind:"gainCard",card:"fifty"}
+];
+
+const S={
+  setupTeams:[
+    {name:"Equipe Redação",icon:"pen",color:COLORS[0]},
+    {name:"Team English",icon:"globe",color:COLORS[1]}
+  ],
+  boardSize:40,
+  matchMins:35,
+  consultSecs:45,
+  reboundOn:true,
+  tacticsOn:true,
+  subjMode:"all",
+  selectedTopics:new Set(TOPICS.map(t=>t.id)),
+  customQs:[],
+  muted:false,
+  teams:[],
+  specials:{},
+  turnIdx:0,
+  round:1,
+  deck:[],
+  qUsed:0,
+  curQId:null,
+  qOwner:0,
+  qAnswering:0,
+  qSelected:null,
+  qElim:[],
+  qState:"idle",
+  turboActive:false,
+  pendingExtra:false,
+  matchLeft:2100,
+  matchPaused:false,
+  matchInt:null,
+  consultLeft:45,
+  consultRunning:false,
+  consultInt:null,
+  logs:[],
+  animating:false
+};
+
+let audioCtx=null;
+let toastTimer=null;
+
+/* ==========================================================================
+   UTILITÁRIOS: TOAST, ÁUDIO SINTETIZADO E PERSISTÊNCIA
+   ========================================================================== */
+function showToast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("on"),2200);
+}
+
+function beep(freq,dur=.09,type="triangle",gain=.08){
+  if(S.muted)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.value=freq;g.gain.value=gain;
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);
+    o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function sfxOk(){beep(523,.09);setTimeout(()=>beep(659,.09),90);setTimeout(()=>beep(784,.16),180);}
+function sfxBad(){beep(260,.14,"sawtooth",.07);setTimeout(()=>beep(190,.22,"sawtooth",.07),130);}
+function sfxWin(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.09),i*110));}
+
+function loadCustomQs(){
+  try{
+    const raw=localStorage.getItem(STORE_CUSTOM_Q);
+    if(raw){
+      const arr=JSON.parse(raw);
+      if(Array.isArray(arr))S.customQs=arr;
+    }
+  }catch(e){}
+}
+function saveCustomQs(){
+  try{localStorage.setItem(STORE_CUSTOM_Q,JSON.stringify(S.customQs));}catch(e){}
+}
+function getAllQuestions(){return [...BASE_QUESTIONS,...S.customQs];}
+function getQuestionsBySubject(mode){
+  const all=getAllQuestions();
+  if(mode==="all")return all;
+  return all.filter(q=>q.materia===mode);
+}
+function getQuestionById(id){return getAllQuestions().find(q=>q.id===id)||null;}
+
+function saveGame(){
+  if(!S.teams.length)return;
+  try{
+    const payload={
+      boardSize:S.boardSize,matchMins:S.matchMins,consultSecs:S.consultSecs,
+      reboundOn:S.reboundOn,tacticsOn:S.tacticsOn,subjMode:S.subjMode,
+      selectedTopics:[...S.selectedTopics],teams:S.teams,specials:S.specials,
+      turnIdx:S.turnIdx,round:S.round,deck:S.deck,qUsed:S.qUsed,
+      curQId:S.curQId,qOwner:S.qOwner,qAnswering:S.qAnswering,
+      qSelected:S.qSelected,qElim:S.qElim,qState:S.qState,
+      turboActive:S.turboActive,pendingExtra:S.pendingExtra,
+      matchLeft:S.matchLeft,logs:S.logs
+    };
+    localStorage.setItem(STORE_STATE,JSON.stringify(payload));
+  }catch(e){}
+}
+function loadSavedGame(){
+  try{
+    const raw=localStorage.getItem(STORE_STATE);
+    return raw?JSON.parse(raw):null;
+  }catch(e){return null;}
+}
+function clearSavedGame(){
+  try{localStorage.removeItem(STORE_STATE);}catch(e){}
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function pawnHTML(team,idx,cls="",turn=false){
+  return `<span class="pawn ${cls} ${turn?"turn":""}" style="background:${team.color}">${ICONS[team.icon]||ICONS.pen}<em>${idx+1}</em></span>`;
+}
+
+function dieSVG(n){
+  const pos={
+    1:[[50,50]],
+    2:[[28,28],[72,72]],
+    3:[[28,28],[50,50],[72,72]],
+    4:[[28,28],[72,28],[28,72],[72,72]],
+    5:[[28,28],[72,28],[50,50],[28,72],[72,72]],
+    6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]
+  }[n]||[[50,50]];
+  return `<svg width="56" height="56" viewBox="0 0 100 100">${pos.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10.5" fill="#1D2B36"/>`).join("")}</svg>`;
+}
+
+/* ==========================================================================
+   RENDERIZAÇÃO DA TELA DE CONFIGURAÇÃO
+   ========================================================================== */
+function renderSetup(){
+  const list=document.getElementById("teamList");
+  document.getElementById("teamCountLbl").textContent=`${S.setupTeams.length} equipes`;
+  list.innerHTML=S.setupTeams.map((t,i)=>`
+    <div class="trow">
+      <div class="avatar">${pawnHTML(t,i,"xl")}</div>
+      <div>
+        <input class="inp" data-tname="${i}" value="${esc(t.name)}" maxlength="28" placeholder="Nome da equipe">
+        <div class="picks">${PAWN_ICONS.map(ic=>`<button class="pick ${t.icon===ic?"on":""}" data-ticon="${i}" data-val="${ic}" title="${ic}">${ICONS[ic]}</button>`).join("")}</div>
+        <div class="swatches">${COLORS.map(c=>`<button class="sw ${t.color===c?"on":""}" style="background:${c}" data-tcol="${i}" data-val="${c}" aria-label="${c}"></button>`).join("")}</div>
+      </div>
+      <button class="iconbtn" data-tdel="${i}" ${S.setupTeams.length<=2?"disabled":""} title="Remover">✕</button>
+    </div>`).join("");
+  document.getElementById("btnAddTeam").disabled=S.setupTeams.length>=6;
+
+  const all=getAllQuestions();
+  document.getElementById("cntAll").textContent=all.length;
+  document.getElementById("cntRed").textContent=all.filter(q=>q.materia==="Redação").length;
+  document.getElementById("cntIng").textContent=all.filter(q=>q.materia==="Inglês").length;
+
+  const subjPool=getQuestionsBySubject(S.subjMode);
+  const visibleTopics=TOPICS.filter(t=>S.subjMode==="all"||t.materia===S.subjMode);
+  const chips=document.getElementById("topicChips");
+  chips.innerHTML=visibleTopics.map(t=>{
+    const cnt=subjPool.filter(q=>q.topico===t.id).length;
+    const cls=t.materia==="Inglês"?"ing":"";
+    return `<button class="tchip ${cls} ${S.selectedTopics.has(t.id)?"on":""}" data-topic="${esc(t.id)}">${esc(t.id)} <span>${cnt}</span></button>`;
+  }).join("");
+
+  const activeCount=subjPool.filter(q=>S.selectedTopics.has(q.topico)).length;
+  document.getElementById("poolCountLbl").textContent=`${activeCount} questões selecionadas`;
+  document.getElementById("btnStart").disabled=activeCount<1;
+  document.getElementById("setupHint").textContent=activeCount<1?"Selecione ao menos um tópico com questões.":"Tudo pronto para revisar Redação e Inglês com Dado D6, combos e eventos!";
+  document.getElementById("btnResume").style.display=loadSavedGame()?"inline-flex":"none";
+}
+
+function buildSpecials(size){
+  const map={};
+  const types=["imp","bri","blk","ext","evt"];
+  const step=size===30?3:4;
+  let k=0;
+  for(let c=3;c<=size-2;c+=step){
+    map[c]=types[k%types.length];
+    k++;
+  }
+  if(size===50){
+    [6,14,22,30,38,45].forEach((c,i)=>{if(!map[c])map[c]=types[(i+2)%types.length];});
+  }
+  return map;
+}
+
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function addLog(msg){
+  S.logs.unshift(msg);
+  if(S.logs.length>8)S.logs.pop();
+  const el=document.getElementById("logList");
+  if(el)el.innerHTML=S.logs.map(m=>`<div>${m}</div>`).join("");
+}
+
+/* ==========================================================================
+   FLUXO DE INÍCIO, RETOMADA E CRONÔMETROS
+   ========================================================================== */
+function startGame(){
+  S.boardSize=Number(S.boardSize)||40;
+  S.matchMins=Math.max(5,Math.min(180,Number(document.getElementById("inpMatch").value)||35));
+  S.consultSecs=Math.max(15,Math.min(300,Number(document.getElementById("inpConsult").value)||45));
+  S.reboundOn=document.getElementById("chkRebound").checked;
+  S.tacticsOn=document.getElementById("chkTactics").checked;
+
+  S.teams=S.setupTeams.map((t,i)=>({
+    name:t.name.trim()||`Equipe ${i+1}`,
+    icon:t.icon,color:t.color,
+    pos:0,hits:0,misses:0,streak:0,
+    cards:{fifty:1,turbo:1,shield:1}
+  }));
+  S.specials=buildSpecials(S.boardSize);
+  const filtered=getQuestionsBySubject(S.subjMode).filter(q=>S.selectedTopics.has(q.topico));
+  S.deck=shuffle(filtered.map(q=>q.id));
+  S.qUsed=0;
+  S.turnIdx=0;
+  S.round=1;
+  S.curQId=null;
+  S.qState="idle";
+  S.qSelected=null;
+  S.qElim=[];
+  S.turboActive=false;
+  S.pendingExtra=false;
+  S.matchLeft=S.matchMins*60;
+  S.matchPaused=false;
+  S.consultLeft=S.consultSecs;
+  S.consultRunning=false;
+  S.logs=[];
+  addLog(`Desafio iniciado com ${S.teams.length} equipes na trilha de ${S.boardSize} casas.`);
+  saveGame();
+  openGameScreen();
+}
+
+function resumeSavedGame(){
+  const saved=loadSavedGame();
+  if(!saved)return;
+  S.boardSize=saved.boardSize||40;
+  S.matchMins=saved.matchMins||35;
+  S.consultSecs=saved.consultSecs||45;
+  S.reboundOn=saved.reboundOn!==false;
+  S.tacticsOn=saved.tacticsOn!==false;
+  S.subjMode=saved.subjMode||"all";
+  S.selectedTopics=new Set(saved.selectedTopics||TOPICS.map(t=>t.id));
+  S.teams=saved.teams||[];
+  S.specials=saved.specials||buildSpecials(S.boardSize);
+  S.turnIdx=saved.turnIdx||0;
+  S.round=saved.round||1;
+  S.deck=saved.deck||[];
+  S.qUsed=saved.qUsed||0;
+  S.curQId=saved.curQId||null;
+  S.qOwner=saved.qOwner||0;
+  S.qAnswering=saved.qAnswering||0;
+  S.qSelected=saved.qSelected??null;
+  S.qElim=Array.isArray(saved.qElim)?saved.qElim:[];
+  S.qState=saved.qState||"idle";
+  S.turboActive=!!saved.turboActive;
+  S.pendingExtra=!!saved.pendingExtra;
+  S.matchLeft=saved.matchLeft||S.matchMins*60;
+  S.matchPaused=false;
+  S.consultLeft=S.consultSecs;
+  S.consultRunning=false;
+  S.logs=Array.isArray(saved.logs)?saved.logs:[];
+  openGameScreen();
+}
+
+function openGameScreen(){
+  document.getElementById("setup").classList.remove("on");
+  document.getElementById("game").classList.add("on");
+  const totalQ=getQuestionsBySubject(S.subjMode).filter(q=>S.selectedTopics.has(q.topico)).length;
+  document.getElementById("boardMeta").textContent=`${S.boardSize} casas • ${totalQ} questões`;
+  document.getElementById("logList").innerHTML=S.logs.map(m=>`<div>${m}</div>`).join("");
+  startMatchTimer();
+  stopConsult(true);
+  renderAll();
+  setTimeout(drawTrack,60);
+}
+
+function startMatchTimer(){
+  clearInterval(S.matchInt);
+  S.matchInt=setInterval(()=>{
+    if(S.matchPaused)return;
+    S.matchLeft=Math.max(0,S.matchLeft-1);
+    renderHudTimer();
+    if(S.matchLeft%15===0)saveGame();
+    if(S.matchLeft===0){
+      clearInterval(S.matchInt);
+      sfxWin();
+      showPodium("O tempo da revisão acabou!");
+    }
+  },1000);
+  renderHudTimer();
+}
+
+function renderHudTimer(){
+  const m=String(Math.floor(S.matchLeft/60)).padStart(2,"0");
+  const s=String(S.matchLeft%60).padStart(2,"0");
+  const box=document.getElementById("hudTimer");
+  document.getElementById("hudTimerTxt").textContent=`${m}:${s}`;
+  document.getElementById("hudTimerIco").innerHTML=S.matchPaused?ICONS.play:ICONS.pause;
+  box.className="htimer"+(S.matchPaused?" paused":"")+(S.matchLeft<=60?" danger":S.matchLeft<=300?" warn":"");
+}
+
+function toggleConsult(){
+  if(S.consultRunning){stopConsult(true);return;}
+  S.consultLeft=S.consultSecs;
+  S.consultRunning=true;
+  beep(620,.08);
+  clearInterval(S.consultInt);
+  renderConsult();
+  S.consultInt=setInterval(()=>{
+    S.consultLeft=Math.max(0,S.consultLeft-1);
+    renderConsult();
+    if(S.consultLeft===0){
+      clearInterval(S.consultInt);
+      S.consultRunning=false;
+      sfxBad();
+      renderConsult();
+    }
+  },1000);
+}
+
+function stopConsult(reset=false){
+  clearInterval(S.consultInt);
+  S.consultRunning=false;
+  if(reset)S.consultLeft=S.consultSecs;
+  renderConsult();
+}
+
+function renderConsult(){
+  const btn=document.getElementById("hudConsult");
+  const bar=document.getElementById("hudConsultBar");
+  const txt=document.getElementById("hudConsultTxt");
+  const pct=S.consultRunning?((S.consultSecs-S.consultLeft)/S.consultSecs)*100:(S.consultLeft===0?100:0);
+  bar.style.width=`${pct}%`;
+  txt.textContent=S.consultLeft===0?"Fim!":`${S.consultLeft}s`;
+  btn.classList.toggle("done",S.consultLeft===0);
+}
+
+/* ==========================================================================
+   HUD, TABULEIRO SERPENTINA E PLACAR
+   ========================================================================== */
+function renderHud(){
+  const activeIdx=S.qState==="rebound"?S.qAnswering:S.turnIdx;
+  const t=S.teams[activeIdx];
+  document.getElementById("hudTurnPawn").innerHTML=pawnHTML(t,activeIdx);
+  document.getElementById("hudTurnSub").textContent=S.qState==="rebound"?"Rebote em jogo":`Rodada ${S.round}`;
+  document.getElementById("hudTurnName").textContent=t.name;
+  document.getElementById("btnMute").innerHTML=S.muted?ICONS.mute:ICONS.vol;
+  document.getElementById("btnRulesGame").innerHTML=ICONS.book;
+  document.getElementById("btnEndGame").innerHTML=ICONS.flag;
+  document.getElementById("turnCounter").textContent=`Rodada ${S.round}`;
+  document.getElementById("cardDot").classList.toggle("on",S.qState!=="idle");
+}
+
+function getCols(){return window.innerWidth<520?5:window.innerWidth<1150?6:8;}
+
+function renderBoard(){
+  const grid=document.getElementById("boardGrid");
+  const cols=getCols();
+  grid.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  const total=S.boardSize+1;
+  const rows=Math.ceil(total/cols);
+  const cells=[];
+  for(let r=0;r<rows;r++){
+    const rowNums=[];
+    for(let c=0;c<cols;c++){
+      const idx=r*cols+c;
+      if(idx<total)rowNums.push(idx);
+    }
+    if(r%2===1)rowNums.reverse();
+    while(rowNums.length<cols)rowNums.push(null);
+    cells.push(...rowNums);
+  }
+  const spMeta={
+    imp:["imp","Impulso +2",ICONS.bolt],
+    bri:["bri","Atalho +4",ICONS.star],
+    blk:["blk","Bloqueio -2",ICONS.stop],
+    ext:["ext","Turno Extra",ICONS.repeat],
+    evt:["evt","Evento",ICONS.spark]
+  };
+  grid.innerHTML=`<svg class="track" id="boardTrack"></svg>`+cells.map(n=>{
+    if(n===null)return `<div></div>`;
+    let cls="cell",lbl="";
+    if(n===0){cls+=" start";lbl="Partida";}
+    else if(n===S.boardSize){cls+=" goal";lbl="Meta";}
+    else if(S.specials[n]){
+      const m=spMeta[S.specials[n]];
+      cls+=" "+m[0];
+      lbl=`${m[2]}<span>${m[1]}</span>`;
+    }
+    const here=S.teams.map((t,i)=>({t,i})).filter(x=>x.t.pos===n);
+    const pawns=here.map(x=>pawnHTML(x.t,x.i,"",x.i===S.turnIdx)).join("");
+    return `<div class="${cls}" data-cell="${n}">
+      <div class="num">${n}</div>
+      ${lbl?`<div class="lbl">${lbl}</div>`:""}
+      <div class="pawns ${here.length>2?"many":""}">${pawns}</div>
+    </div>`;
+  }).join("");
+  requestAnimationFrame(drawTrack);
+}
+
+function drawTrack(){
+  const grid=document.getElementById("boardGrid");
+  const svg=document.getElementById("boardTrack");
+  if(!grid||!svg||!document.getElementById("game").classList.contains("on"))return;
+  const gr=grid.getBoundingClientRect();
+  svg.setAttribute("width",gr.width);
+  svg.setAttribute("height",gr.height);
+  const pts=[];
+  for(let n=0;n<=S.boardSize;n++){
+    const el=grid.querySelector(`[data-cell="${n}"]`);
+    if(!el)continue;
+    const r=el.getBoundingClientRect();
+    pts.push([r.left-gr.left+r.width/2,r.top-gr.top+r.height/2]);
+  }
+  if(pts.length<2)return;
+  const d=pts.map((p,i)=>`${i===0?"M":"L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="#1D2B36" stroke-width="5" stroke-dasharray="6 7" stroke-linecap="round" opacity=".25"/>`;
+}
+
+function renderTeams(){
+  const box=document.getElementById("teamsBoard");
+  box.innerHTML=S.teams.map((t,i)=>{
+    const combo=t.streak>=3?"+2":t.streak===2?"+1":"";
+    return `<div class="tcard ${i===S.turnIdx?"active":""}">
+      <div>${pawnHTML(t,i,"lg",i===S.turnIdx)}</div>
+      <div>
+        <div style="font-weight:900;font-size:.96rem">${esc(t.name)}</div>
+        <div class="tmeta">
+          <span>${t.hits} acertos</span>
+          ${combo?`<span class="tbadge hot">Combo ${combo}</span>`:""}
+          ${S.tacticsOn?`<span class="tbadge">50/50: ${t.cards.fifty}</span><span class="tbadge">Turbina: ${t.cards.turbo}</span><span class="tbadge">Escudo: ${t.cards.shield}</span>`:""}
+        </div>
+      </div>
+      <div class="tscore">
+        <b>${t.pos}/${S.boardSize}</b>
+        <small>casas</small>
+        <div class="tctrl">
+          <button data-adj="${i}" data-d="-1" title="Recuar 1 casa">−</button>
+          <button data-adj="${i}" data-d="1" title="Avançar 1 casa">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ==========================================================================
+   MECÂNICA DE QUESTÕES, DADO D6, MOVIMENTO E EVENTOS
+   ========================================================================== */
+function drawQuestion(){
+  if(S.animating)return;
+  if(S.deck.length===0){
+    const pool=getQuestionsBySubject(S.subjMode).filter(q=>S.selectedTopics.has(q.topico));
+    S.deck=shuffle(pool.map(q=>q.id));
+    showToast("Baralho reembaralhado!");
+    addLog("Baralho de questões embaralhado novamente.");
+  }
+  S.curQId=S.deck.pop();
+  S.qUsed++;
+  S.qOwner=S.turnIdx;
+  S.qAnswering=S.turnIdx;
+  S.qSelected=null;
+  S.qElim=[];
+  S.qState="answering";
+  S.turboActive=false;
+  stopConsult(true);
+  beep(520,.08);
+  saveGame();
+  renderAll();
+  if(window.innerWidth<860)switchTab("v-card");
+}
+
+function renderCard(){
+  const area=document.getElementById("qArea");
+  const owner=S.teams[S.turnIdx];
+  const q=S.curQId?getQuestionById(S.curQId):null;
+  if(S.qState==="idle"||!q){
+    area.innerHTML=`<div class="qcard empty">
+      <div style="display:flex;justify-content:center;margin-bottom:8px">${pawnHTML(owner,S.turnIdx,"xl",true)}</div>
+      <div class="kicker">Rodada ${S.round} • ${S.pendingExtra?"Turno Extra!":"Próxima jogada"}</div>
+      <h2>Vez de ${esc(owner.name)}</h2>
+      <p class="muted" style="margin:0 0 16px;font-size:.92rem">Puxe uma questão de Redação ou Inglês, acerte para jogar o Dado D6 e avançar!</p>
+      <button class="btn primary lg block" id="btnDrawQ">Puxar Questão</button>
+    </div>`;
+    return;
+  }
+
+  const act=S.teams[S.qAnswering];
+  const isReb=S.qState==="rebound";
+  const locked=S.qState==="dice"||S.qState==="resolved"||S.qState==="reboundOffer";
+  const comboBonus=act.streak>=2?(act.streak>=3?2:1):0;
+  const matCls=q.materia==="Redação"?"mat-red":"mat-ing";
+
+  let tacticsHTML="";
+  if(S.tacticsOn&&(S.qState==="answering"||S.qState==="rebound")){
+    const can50=act.cards.fifty>0&&q.alternativas.filter((_,i)=>i!==q.correta&&!S.qElim.includes(i)).length>=2;
+    const canTurbo=act.cards.turbo>0&&!S.turboActive;
+    tacticsHTML=`<div class="tactics">
+      <button class="tbtn" id="btnUse50" ${can50?"":"disabled"}>50/50 (${act.cards.fifty})</button>
+      <button class="tbtn ${S.turboActive?"on":""}" id="btnUseTurbo" ${canTurbo||S.turboActive?"":"disabled"}>${S.turboActive?"Turbina +3 ATIVA!":`Turbina +3 (${act.cards.turbo})`}</button>
+      <span class="tbadge">Escudos: ${act.cards.shield}</span>
+      ${comboBonus?`<span class="tbadge hot">Combo: +${comboBonus} no dado</span>`:""}
+    </div>`;
+  }else if(comboBonus&&(S.qState==="answering"||S.qState==="rebound")){
+    tacticsHTML=`<div class="tactics"><span class="tbadge hot">Combo ativo: +${comboBonus} no dado</span></div>`;
+  }
+
+  const optsHTML=q.alternativas.map((txt,i)=>{
+    let cls="opt";
+    const elim=S.qElim.includes(i);
+    if(elim)cls+=" elim";
+    if(S.qSelected===i&&(S.qState==="answering"||S.qState==="rebound"))cls+=" sel";
+    if(S.qState==="dice"||S.qState==="resolved"){
+      if(i===q.correta)cls+=" right";
+      else if(i===S.qSelected)cls+=" wrong";
+    }
+    return `<button class="${cls}" data-opt="${i}" ${locked||elim?"disabled":""}>
+      <span class="let">${LETTERS[i]}</span>
+      <span>${esc(txt)}</span>
+      <span></span>
+    </button>`;
+  }).join("");
+
+  let footerHTML="";
+  if(S.qState==="answering"||S.qState==="rebound"){
+    footerHTML=`<div class="qacts">
+      <button class="btn primary block" id="btnConfirmAns" ${S.qSelected===null?"disabled":""}>Confirmar Resposta</button>
+    </div>`;
+  }else if(S.qState==="reboundOffer"){
+    const nextIdx=(S.qAnswering+1)%S.teams.length;
+    const nextTeam=S.teams[nextIdx];
+    footerHTML=`<div class="expbox bad"><b>Resposta incorreta!</b> A alternativa ${LETTERS[S.qSelected]} foi eliminada. ${esc(nextTeam.name)} pode tentar o Rebote!</div>
+    <div class="qacts">
+      <button class="btn coral block" id="btnTakeRebound">Tentar Rebote (${esc(nextTeam.name)})</button>
+      <button class="btn ghost block" id="btnSkipRebound">Encerrar questão e ver gabarito</button>
+    </div>`;
+  }else if(S.qState==="dice"){
+    footerHTML=`<div class="expbox ok"><b>Acertou!</b> ${esc(q.explicacao)}</div>
+    <div class="dicebox">
+      <div class="kicker" style="color:var(--ink)">Dado da Revisão (D6)</div>
+      <div class="dicewrap">
+        <div class="die" id="dieFace">${dieSVG(6)}</div>
+        <div style="text-align:left">
+          <div style="font-weight:900;font-size:1rem">${esc(act.name)}</div>
+          <div class="muted" style="font-size:.82rem;font-weight:700">Role para definir o avanço</div>
+          <div class="dicecalc" id="diceCalc"></div>
+        </div>
+      </div>
+      <button class="btn warn lg block" id="btnRollDice">Jogar Dado D6</button>
+    </div>`;
+  }else if(S.qState==="resolved"){
+    footerHTML=`<div class="expbox"><b>Gabarito ${LETTERS[q.correta]}:</b> ${esc(q.explicacao)}</div>
+    <div class="qacts">
+      <button class="btn primary block" id="btnNextTurn">${S.pendingExtra?"Jogar Turno Extra!":"Próxima Rodada"}</button>
+    </div>`;
+  }
+
+  area.innerHTML=`<div class="qcard" style="--teamc:${act.color}">
+    <div class="qhead">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span class="tag ${matCls}">${esc(q.materia)}</span>
+        <span class="tag">${esc(q.topico)}</span>
+      </div>
+      <span class="qnum">#${S.qUsed}</span>
+    </div>
+    <div class="turnstrip ${isReb?"rebound":""}">
+      ${pawnHTML(act,S.qAnswering,"lg")}
+      <div>
+        <small>${isReb?"Rebote":"Respondendo"}</small>
+        <b>${esc(act.name)}</b>
+      </div>
+    </div>
+    ${tacticsHTML}
+    <div class="qtext">${esc(q.enunciado)}</div>
+    <div>${optsHTML}</div>
+    ${footerHTML}
+  </div>`;
+}
+
+function confirmAnswer(){
+  if(S.qSelected===null)return;
+  stopConsult(false);
+  const q=getQuestionById(S.curQId);
+  const team=S.teams[S.qAnswering];
+  if(S.qSelected===q.correta){
+    team.hits++;
+    team.streak++;
+    sfxOk();
+    addLog(`<b>${esc(team.name)}</b> acertou (${esc(q.materia)}) e vai jogar o dado!`);
+    S.qState="dice";
+  }else{
+    team.misses++;
+    team.streak=0;
+    if(!S.qElim.includes(S.qSelected))S.qElim.push(S.qSelected);
+    S.turboActive=false;
+    sfxBad();
+    if(S.reboundOn&&S.qState==="answering"&&S.teams.length>1){
+      addLog(`<b>${esc(team.name)}</b> errou. Rebote disponível!`);
+      S.qState="reboundOffer";
+    }else{
+      addLog(`<b>${esc(team.name)}</b> errou. Gabarito: ${LETTERS[q.correta]}.`);
+      S.qState="resolved";
+    }
+  }
+  saveGame();
+  renderAll();
+}
+
+function rollDice(){
+  if(S.animating)return;
+  S.animating=true;
+  const btn=document.getElementById("btnRollDice");
+  if(btn)btn.disabled=true;
+  const dieEl=document.getElementById("dieFace");
+  const calcEl=document.getElementById("diceCalc");
+  if(dieEl)dieEl.classList.add("rolling");
+  let ticks=0;
+  const roll=Math.floor(Math.random()*6)+1;
+  const tmr=setInterval(()=>{
+    ticks++;
+    const f=Math.floor(Math.random()*6)+1;
+    if(dieEl)dieEl.innerHTML=dieSVG(f);
+    beep(300+f*45,.04,"square",.05);
+    if(ticks>=11){
+      clearInterval(tmr);
+      if(dieEl){dieEl.classList.remove("rolling");dieEl.innerHTML=dieSVG(roll);}
+      const team=S.teams[S.qAnswering];
+      const combo=team.streak>=3?2:team.streak===2?1:0;
+      const turbo=S.turboActive?3:0;
+      const total=roll+combo+turbo;
+      S.turboActive=false;
+      const parts=[`Dado ${roll}`];
+      if(combo)parts.push(`Combo +${combo}`);
+      if(turbo)parts.push(`Turbina +${turbo}`);
+      if(calcEl)calcEl.textContent=`${parts.join(" + ")} = ${total} casas!`;
+      sfxOk();
+      addLog(`<b>${esc(team.name)}</b> tirou ${roll} no dado (${parts.join(" + ")} = +${total}).`);
+      setTimeout(()=>{
+        if(window.innerWidth<860)switchTab("v-board");
+        moveTeamAnimated(S.qAnswering,total,true);
+      },520);
+    }
+  },60);
+}
+
+function moveTeamAnimated(teamIdx,delta,triggerSpecial){
+  const team=S.teams[teamIdx];
+  const dir=delta>=0?1:-1;
+  let rem=Math.abs(delta);
+  if(rem===0){finishMove(teamIdx,triggerSpecial);return;}
+  S.animating=true;
+  const step=()=>{
+    const next=Math.max(0,Math.min(S.boardSize,team.pos+dir));
+    if(next===team.pos){rem=0;}
+    else{
+      team.pos=next;
+      rem--;
+      beep(dir>0?460+team.pos*7:280,.06);
+      renderBoard();
+      renderTeams();
+      const cEl=document.querySelector(`[data-cell="${team.pos}"]`);
+      if(cEl){cEl.classList.remove("flash");void cEl.offsetWidth;cEl.classList.add("flash");}
+    }
+    if(team.pos>=S.boardSize){
+      S.animating=false;
+      clearSavedGame();
+      sfxWin();
+      addLog(`<b>${esc(team.name)}</b> alcançou a Meta!`);
+      showPodium(`${team.name} chegou à casa ${S.boardSize}!`);
+      return;
+    }
+    if(rem>0)setTimeout(step,185);
+    else setTimeout(()=>finishMove(teamIdx,triggerSpecial),220);
+  };
+  step();
+}
+
+function finishMove(teamIdx,triggerSpecial){
+  S.animating=false;
+  const team=S.teams[teamIdx];
+  const sp=triggerSpecial?S.specials[team.pos]:null;
+  if(!sp){
+    S.qState="resolved";
+    saveGame();
+    renderAll();
+    return;
+  }
+  if(sp==="imp"){
+    addLog(`<b>${esc(team.name)}</b> caiu em Impulso (+2)!`);
+    moveTeamAnimated(teamIdx,2,false);
+  }else if(sp==="bri"){
+    addLog(`<b>${esc(team.name)}</b> pegou um Atalho (+4)!`);
+    moveTeamAnimated(teamIdx,4,false);
+  }else if(sp==="blk"){
+    if(S.tacticsOn&&team.cards.shield>0){
+      team.cards.shield--;
+      addLog(`<b>${esc(team.name)}</b> usou Escudo e anulou o Bloqueio (-2)!`);
+      beep(740,.12);
+      S.qState="resolved";
+      saveGame();
+      renderAll();
+    }else{
+      addLog(`<b>${esc(team.name)}</b> caiu em Bloqueio (-2)!`);
+      sfxBad();
+      moveTeamAnimated(teamIdx,-2,false);
+    }
+  }else if(sp==="ext"){
+    S.pendingExtra=true;
+    S.qOwner=teamIdx;
+    addLog(`<b>${esc(team.name)}</b> conquistou um Turno Extra!`);
+    sfxOk();
+    S.qState="resolved";
+    saveGame();
+    renderAll();
+  }else if(sp==="evt"){
+    openEventModal(teamIdx);
+  }
+}
+
+function openEventModal(teamIdx){
+  const pool=S.tacticsOn?EVENTS:EVENTS.filter(ev=>ev.kind!=="gainCard");
+  const ev=pool[Math.floor(Math.random()*pool.length)];
+  const team=S.teams[teamIdx];
+  const box=document.getElementById("eventContent");
+  beep(640,.1);
+  if(ev.kind==="targetMove"){
+    const opps=S.teams.map((t,i)=>({t,i})).filter(x=>x.i!==teamIdx);
+    box.innerHTML=`
+      <div class="evbadge">Evento Surpresa</div>
+      <h2>${esc(ev.title)}</h2>
+      <p>${esc(ev.desc)}</p>
+      <div class="targets">
+        ${opps.map(x=>`<button class="btn coral block" data-evtarget="${x.i}">Recuar ${esc(x.t.name)} (Casa ${x.t.pos})</button>`).join("")}
+      </div>`;
+    box.querySelectorAll("[data-evtarget]").forEach(b=>{
+      b.onclick=()=>{
+        const ti=Number(b.dataset.evtarget);
+        closeModal("modalEvent");
+        applyPenalty(ti,-3,`Desafio Vox Pop de ${team.name}`);
+      };
+    });
+  }else{
+    box.innerHTML=`
+      <div class="evbadge">Evento Surpresa</div>
+      <h2>${esc(ev.title)}</h2>
+      <p>${esc(ev.desc)}</p>
+      <button class="btn plum lg block" id="btnApplyEv">Aplicar Evento</button>`;
+    document.getElementById("btnApplyEv").onclick=()=>{
+      closeModal("modalEvent");
+      if(ev.kind==="selfMove"){
+        if(ev.val<0)applyPenalty(teamIdx,ev.val,ev.title);
+        else{addLog(`Evento <b>${ev.title}</b>: ${esc(team.name)} avança +${ev.val}.`);moveTeamAnimated(teamIdx,ev.val,false);}
+      }else if(ev.kind==="coop"){
+        let minPos=Infinity,minIdx=teamIdx;
+        S.teams.forEach((t,i)=>{if(t.pos<minPos){minPos=t.pos;minIdx=i;}});
+        if(minIdx!==teamIdx){
+          S.teams[minIdx].pos=Math.min(S.boardSize,S.teams[minIdx].pos+ev.val);
+          addLog(`Evento <b>${ev.title}</b>: ${esc(S.teams[minIdx].name)} também avançou +${ev.val}!`);
+        }
+        moveTeamAnimated(teamIdx,ev.val,false);
+      }else if(ev.kind==="othersMove"){
+        S.teams.forEach((t,i)=>{
+          if(i===teamIdx)return;
+          if(S.tacticsOn&&t.cards.shield>0){t.cards.shield--;addLog(`<b>${esc(t.name)}</b> bloqueou ${ev.title} com Escudo!`);}
+          else{t.pos=Math.max(0,t.pos+ev.val);}
+        });
+        addLog(`Evento <b>${ev.title}</b>: adversários recuaram 1 casa.`);
+        S.qState="resolved";
+        saveGame();
+        renderAll();
+      }else if(ev.kind==="gainCard"){
+        team.cards[ev.card]++;
+        addLog(`Evento <b>${ev.title}</b>: ${esc(team.name)} ganhou uma carta tática!`);
+        S.qState="resolved";
+        saveGame();
+        renderAll();
+      }
+    };
+  }
+  document.getElementById("modalEvent").classList.add("on");
+}
+
+function applyPenalty(teamIdx,val,label){
+  const t=S.teams[teamIdx];
+  if(S.tacticsOn&&t.cards.shield>0){
+    t.cards.shield--;
+    addLog(`<b>${esc(t.name)}</b> usou Escudo e bloqueou ${esc(label)}!`);
+    beep(740,.12);
+    S.qState="resolved";
+    saveGame();
+    renderAll();
+  }else{
+    addLog(`<b>${esc(t.name)}</b> sofreu ${esc(label)} (${val} casas).`);
+    sfxBad();
+    moveTeamAnimated(teamIdx,val,false);
+  }
+}
+
+function nextTurn(){
+  if(S.pendingExtra){
+    S.pendingExtra=false;
+    S.turnIdx=S.qOwner;
+  }else{
+    S.turnIdx=(S.qOwner+1)%S.teams.length;
+    if(S.turnIdx===0)S.round++;
+  }
+  S.curQId=null;
+  S.qState="idle";
+  S.qSelected=null;
+  S.qElim=[];
+  S.turboActive=false;
+  stopConsult(true);
+  saveGame();
+  renderAll();
+}
+
+function showPodium(sub){
+  clearInterval(S.matchInt);
+  stopConsult(false);
+  clearSavedGame();
+  const sorted=S.teams.map((t,i)=>({t,i})).sort((a,b)=>b.t.pos-a.t.pos||b.t.hits-a.t.hits);
+  document.getElementById("podiumSub").textContent=sub;
+  document.getElementById("podiumList").innerHTML=sorted.map((x,rank)=>`
+    <div class="prow ${rank===0?"first":""}">
+      <div class="prank">${rank+1}º</div>
+      ${pawnHTML(x.t,x.i,"lg")}
+      <div style="flex:1">
+        <div style="font-weight:900;font-size:1.05rem">${esc(x.t.name)}</div>
+        <div class="muted" style="font-size:.82rem;font-weight:700">${x.t.hits} acertos • ${x.t.misses} erros</div>
+      </div>
+      <div style="font-family:var(--display);font-size:1.3rem;font-weight:900">${x.t.pos}/${S.boardSize}</div>
+    </div>`).join("");
+  document.getElementById("modalPodium").classList.add("on");
+}
+
+function renderAll(){
+  renderHud();
+  renderBoard();
+  renderTeams();
+  renderCard();
+}
+
+function switchTab(id){
+  document.querySelectorAll("#game .view").forEach(v=>v.classList.toggle("active",v.id===id));
+  document.querySelectorAll("#mobileTabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+  if(id==="v-board")setTimeout(drawTrack,40);
+}
+
+function closeModal(id){document.getElementById(id).classList.remove("on");}
+
+/* ==========================================================================
+   GERENCIADOR DE QUESTÕES PERSONALIZADAS (JSON + LOCALSTORAGE)
+   ========================================================================== */
+function syncQManTopics(){
+  const mat=document.getElementById("nqSubj").value;
+  const sel=document.getElementById("nqTopic");
+  const opts=TOPICS.filter(t=>t.materia===mat);
+  sel.innerHTML=opts.map(t=>`<option value="${esc(t.id)}">${esc(t.id)}</option>`).join("");
+}
+
+function renderQMan(){
+  syncQManTopics();
+  const all=getAllQuestions();
+  document.getElementById("qManTotal").textContent=all.length;
+  const list=document.getElementById("qManList");
+  list.innerHTML=all.map((q,idx)=>{
+    const isCustom=idx>=BASE_QUESTIONS.length;
+    const matCls=q.materia==="Redação"?"mat-red":"mat-ing";
+    return `<div class="qitem">
+      <div class="qitemtop">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+          <span class="tag ${matCls}">${esc(q.materia)}</span>
+          <span class="tag">${esc(q.topico)}</span>
+        </div>
+        ${isCustom?`<button class="btn bad sm" data-delq="${idx-BASE_QUESTIONS.length}">Excluir</button>`:`<span class="muted" style="font-size:.74rem;font-weight:800">Gabarito: ${LETTERS[q.correta]}</span>`}
+      </div>
+      <div style="font-weight:700;margin-bottom:3px;white-space:pre-line">${esc(q.enunciado.slice(0,170))}${q.enunciado.length>170?"...":""}</div>
+      <div class="muted" style="font-size:.75rem">Gabarito: ${LETTERS[q.correta]}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ==========================================================================
+   EVENT LISTENERS
+   ========================================================================== */
+document.getElementById("teamList").addEventListener("input",e=>{
+  if(e.target.dataset.tname!==undefined){
+    S.setupTeams[Number(e.target.dataset.tname)].name=e.target.value;
+  }
+});
+document.getElementById("teamList").addEventListener("click",e=>{
+  const ic=e.target.closest("[data-ticon]");
+  if(ic){S.setupTeams[Number(ic.dataset.ticon)].icon=ic.dataset.val;renderSetup();return;}
+  const sw=e.target.closest("[data-tcol]");
+  if(sw){S.setupTeams[Number(sw.dataset.tcol)].color=sw.dataset.val;renderSetup();return;}
+  const del=e.target.closest("[data-tdel]");
+  if(del&&S.setupTeams.length>2){S.setupTeams.splice(Number(del.dataset.tdel),1);renderSetup();}
+});
+document.getElementById("btnAddTeam").onclick=()=>{
+  if(S.setupTeams.length>=6)return;
+  const n=S.setupTeams.length;
+  S.setupTeams.push({name:`Equipe ${n+1}`,icon:PAWN_ICONS[n%PAWN_ICONS.length],color:COLORS[n%COLORS.length]});
+  renderSetup();
+};
+document.getElementById("sizeSeg").addEventListener("click",e=>{
+  const b=e.target.closest("[data-size]");
+  if(!b)return;
+  S.boardSize=Number(b.dataset.size);
+  document.querySelectorAll("#sizeSeg button").forEach(x=>x.classList.toggle("on",x===b));
+});
+document.getElementById("subjSeg").addEventListener("click",e=>{
+  const b=e.target.closest("[data-subj]");
+  if(!b)return;
+  S.subjMode=b.dataset.subj;
+  document.querySelectorAll("#subjSeg button").forEach(x=>x.classList.toggle("on",x===b));
+  const vis=TOPICS.filter(t=>S.subjMode==="all"||t.materia===S.subjMode);
+  if(!vis.some(t=>S.selectedTopics.has(t.id))){
+    vis.forEach(t=>S.selectedTopics.add(t.id));
+  }
+  renderSetup();
+});
+document.querySelectorAll("[data-step]").forEach(b=>{
+  b.onclick=()=>{
+    const id=b.dataset.step==="match"?"inpMatch":"inpConsult";
+    const inp=document.getElementById(id);
+    const v=Number(inp.value)+Number(b.dataset.d);
+    inp.value=Math.max(Number(inp.min),Math.min(Number(inp.max),v));
+  };
+});
+document.getElementById("topicChips").addEventListener("click",e=>{
+  const c=e.target.closest("[data-topic]");
+  if(!c)return;
+  const tid=c.dataset.topic;
+  if(S.selectedTopics.has(tid))S.selectedTopics.delete(tid);
+  else S.selectedTopics.add(tid);
+  renderSetup();
+});
+document.getElementById("btnAllTopics").onclick=()=>{
+  TOPICS.forEach(t=>{if(S.subjMode==="all"||t.materia===S.subjMode)S.selectedTopics.add(t.id);});
+  renderSetup();
+};
+document.getElementById("btnOpenRulesSetup").onclick=()=>document.getElementById("modalRules").classList.add("on");
+document.getElementById("btnRulesGame").onclick=()=>document.getElementById("modalRules").classList.add("on");
+document.getElementById("btnOpenQMan").onclick=()=>{renderQMan();document.getElementById("modalQMan").classList.add("on");};
+document.getElementById("nqSubj").onchange=syncQManTopics;
+document.getElementById("btnStart").onclick=startGame;
+document.getElementById("btnResume").onclick=resumeSavedGame;
+
+document.getElementById("hudTimer").onclick=()=>{S.matchPaused=!S.matchPaused;renderHudTimer();};
+document.getElementById("hudConsult").onclick=toggleConsult;
+document.getElementById("btnMute").onclick=()=>{S.muted=!S.muted;renderHud();};
+document.getElementById("btnEndGame").onclick=()=>showPodium("Partida encerrada manualmente.");
+document.getElementById("btnPlayAgain").onclick=()=>{closeModal("modalPodium");startGame();};
+document.getElementById("btnBackSetup").onclick=()=>{
+  closeModal("modalPodium");
+  clearInterval(S.matchInt);
+  stopConsult(true);
+  document.getElementById("game").classList.remove("on");
+  document.getElementById("setup").classList.add("on");
+  renderSetup();
+};
+
+document.getElementById("mobileTabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-tab]");
+  if(b)switchTab(b.dataset.tab);
+});
+
+document.getElementById("qArea").addEventListener("click",e=>{
+  if(e.target.closest("#btnDrawQ")){drawQuestion();return;}
+  const opt=e.target.closest("[data-opt]");
+  if(opt&&!opt.disabled){S.qSelected=Number(opt.dataset.opt);beep(420,.04);renderCard();return;}
+  if(e.target.closest("#btnUse50")){
+    const q=getQuestionById(S.curQId);
+    const team=S.teams[S.qAnswering];
+    const wrongs=[0,1,2,3].filter(i=>i!==q.correta&&!S.qElim.includes(i));
+    if(team.cards.fifty>0&&wrongs.length>=2){
+      team.cards.fifty--;
+      shuffle(wrongs).slice(0,2).forEach(i=>{S.qElim.push(i);if(S.qSelected===i)S.qSelected=null;});
+      beep(680,.1);
+      addLog(`<b>${esc(team.name)}</b> usou 50/50 e eliminou 2 alternativas.`);
+      saveGame();
+      renderAll();
+    }
+    return;
+  }
+  if(e.target.closest("#btnUseTurbo")){
+    const team=S.teams[S.qAnswering];
+    if(team.cards.turbo>0&&!S.turboActive){
+      team.cards.turbo--;
+      S.turboActive=true;
+      beep(720,.1);
+      addLog(`<b>${esc(team.name)}</b> ativou Turbina (+3)!`);
+      saveGame();
+      renderAll();
+    }
+    return;
+  }
+  if(e.target.closest("#btnConfirmAns")){confirmAnswer();return;}
+  if(e.target.closest("#btnTakeRebound")){
+    S.qAnswering=(S.qAnswering+1)%S.teams.length;
+    S.qSelected=null;
+    S.qState="rebound";
+    S.turboActive=false;
+    beep(580,.08);
+    saveGame();
+    renderAll();
+    return;
+  }
+  if(e.target.closest("#btnSkipRebound")){S.qState="resolved";saveGame();renderAll();return;}
+  if(e.target.closest("#btnRollDice")){rollDice();return;}
+  if(e.target.closest("#btnNextTurn")){nextTurn();return;}
+});
+
+document.getElementById("teamsBoard").addEventListener("click",e=>{
+  const b=e.target.closest("[data-adj]");
+  if(!b||S.animating)return;
+  const ti=Number(b.dataset.adj),d=Number(b.dataset.d);
+  S.teams[ti].pos=Math.max(0,Math.min(S.boardSize,S.teams[ti].pos+d));
+  saveGame();
+  renderBoard();
+  renderTeams();
+  if(S.teams[ti].pos>=S.boardSize){sfxWin();showPodium(`${S.teams[ti].name} chegou à Meta!`);}
+});
+
+document.getElementById("btnAddQ").onclick=()=>{
+  const enunciado=document.getElementById("nqText").value.trim();
+  const alternativas=[0,1,2,3].map(i=>document.getElementById("nqO"+i).value.trim());
+  if(!enunciado||alternativas.some(x=>!x))return showToast("Preencha o enunciado e as 4 alternativas.");
+  S.customQs.push({
+    id:"custom-"+Date.now(),
+    materia:document.getElementById("nqSubj").value,
+    topico:document.getElementById("nqTopic").value,
+    enunciado,
+    alternativas,
+    correta:Number(document.getElementById("nqAns").value),
+    explicacao:document.getElementById("nqExp").value.trim()||"Questão personalizada."
+  });
+  saveCustomQs();
+  document.getElementById("nqText").value="";
+  [0,1,2,3].forEach(i=>document.getElementById("nqO"+i).value="");
+  document.getElementById("nqExp").value="";
+  showToast("Questão adicionada!");
+  renderQMan();
+  renderSetup();
+};
+document.getElementById("qManList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-delq]");
+  if(!b)return;
+  S.customQs.splice(Number(b.dataset.delq),1);
+  saveCustomQs();
+  showToast("Questão removida.");
+  renderQMan();
+  renderSetup();
+});
+document.getElementById("btnExportQ").onclick=()=>{
+  const blob=new Blob([JSON.stringify(getAllQuestions(),null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="desafio-6ano-redacao-ingles.json";
+  a.click();
+};
+document.getElementById("btnImportQ").onclick=()=>document.getElementById("fileImportQ").click();
+document.getElementById("fileImportQ").onchange=e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const arr=JSON.parse(r.result);
+      if(!Array.isArray(arr))throw new Error();
+      let added=0;
+      arr.forEach((item,idx)=>{
+        if(item.enunciado&&Array.isArray(item.alternativas)&&item.alternativas.length===4&&typeof item.correta==="number"){
+          const mat=item.materia==="Inglês"?"Inglês":"Redação";
+          const validTopic=TOPICS.some(t=>t.id===item.topico)?item.topico:TOPICS.find(t=>t.materia===mat).id;
+          S.customQs.push({
+            id:"imp-"+Date.now()+"-"+idx,
+            materia:mat,
+            topico:validTopic,
+            enunciado:item.enunciado,
+            alternativas:item.alternativas,
+            correta:item.correta,
+            explicacao:item.explicacao||""
+          });
+          added++;
+        }
+      });
+      saveCustomQs();
+      showToast(`${added} questões importadas!`);
+      renderQMan();
+      renderSetup();
+    }catch(err){showToast("Arquivo JSON inválido.");}
+  };
+  r.readAsText(f);
+  e.target.value="";
+};
+
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+document.querySelectorAll(".ico-slot").forEach(el=>el.innerHTML=ICONS[el.dataset.i]||"");
+window.addEventListener("resize",()=>{if(document.getElementById("game").classList.contains("on"))renderBoard();});
+
+loadCustomQs();
+renderSetup();
+</script>
+</body>
+</html>
