@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promover · Gramática 7º Ano</title>
+<style>
+:root{
+  --paper:#fbf8f1; --paper2:#f3eee2; --ink:#1c2340; --ink-soft:#4a5270;
+  --blue:#1f4fd1; --blue-soft:#e4ebff; --hl:#ffe45c; --red:#d8452f; --green:#1f8a55;
+  --line:#d9d2c0; --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(31,79,209,.06) 31px 32px);}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 22px 90px}
+mark{background:linear-gradient(transparent 45%,var(--hl) 45% 90%,transparent 90%);color:inherit;padding:0 2px}
+b,strong{font-weight:700}
+
+/* header */
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px double var(--ink);padding-bottom:14px}
+.brand{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+.brand small{display:block;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;margin-top:4px}
+.tag{font-family:var(--mono);font-size:12px;border:1.5px solid var(--ink);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px;padding:34px 0 26px;align-items:end}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6vw,68px);line-height:.98;margin:0;letter-spacing:-.02em}
+h1 em{font-style:italic;color:var(--blue)}
+.hero p{margin:14px 0 0;color:var(--ink-soft);max-width:46ch}
+nav.toc{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:13px}
+nav.toc a{color:var(--ink);text-decoration:none;display:flex;gap:10px;padding:6px 10px;border-left:3px solid var(--line);transition:.2s}
+nav.toc a span{color:var(--blue);font-weight:700}
+nav.toc a:hover{border-color:var(--blue);background:var(--blue-soft)}
+
+/* golden tip */
+.gold{background:var(--hl);border:2px solid var(--ink);border-radius:4px;padding:22px 24px;position:relative;box-shadow:6px 6px 0 var(--ink);transform:rotate(-.4deg);margin:8px 0 46px}
+.gold h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 12px}
+.gold ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;counter-reset:g}
+.gold li{counter-increment:g;padding-left:38px;position:relative;font-size:15px}
+.gold li::before{content:counter(g);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--hl);display:grid;place-items:center;font-family:var(--mono);font-size:13px}
+
+/* sections */
+section.topic{margin:0 0 54px}
+.th{display:flex;align-items:baseline;gap:14px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:20px}
+.th .n{font-family:var(--serif);font-size:54px;line-height:.8;color:var(--blue);font-style:italic}
+.th h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:0;line-height:1.1}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.card p{margin:0;font-size:15px}
+.ex{display:block;margin-top:8px;font-family:var(--serif);font-style:italic;color:var(--ink-soft);font-size:15px}
+.ex::before{content:"Ex.: ";font-style:normal;font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.05em}
+.sub{font-family:var(--serif);font-size:21px;margin:28px 0 12px;font-weight:400}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;background:var(--ink);color:#fff;margin-left:6px;vertical-align:middle}
+
+table{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid var(--ink);font-size:15px}
+th{background:var(--ink);color:#fff;text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;font-weight:500}
+td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap}
+td code{font-family:var(--mono);font-size:13px;background:var(--blue-soft);color:var(--blue);padding:1px 6px;border-radius:3px;margin:0 2px 3px 0;display:inline-block}
+td i{font-family:var(--serif);color:var(--ink-soft)}
+.sem{font-size:12px;font-family:var(--mono);color:var(--red);display:block;margin-top:2px}
+
+/* formation diagram */
+.tree{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.branch{border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
+.branch > header{padding:10px 16px;background:var(--blue);color:#fff;font-family:var(--mono);font-size:13px;letter-spacing:.05em;display:flex;justify-content:space-between}
+.branch.comp > header{background:var(--red)}
+.branch .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.branch.comp .items{grid-template-columns:1fr}
+.it{padding:12px 16px;border-top:1px solid var(--line);border-right:1px solid var(--line)}
+.it h4{margin:0 0 3px;font-size:15px}
+.it p{margin:0;font-size:14px;color:var(--ink-soft)}
+.it .w{font-family:var(--serif);font-style:italic;color:var(--ink);font-size:15px;margin-top:5px;display:block}
+.trap{margin-top:16px;padding:14px 18px;border:2px dashed var(--red);border-radius:6px;background:#fff6f3;font-size:15px}
+.trap b{color:var(--red)}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fig{background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:14px 16px;cursor:pointer;transition:.2s;position:relative;min-height:150px}
+.fig:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:4px 4px 0 var(--blue-soft)}
+.fig h3{margin:0;font-family:var(--serif);font-weight:400;font-size:22px}
+.fig .alt{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.fig p{margin:6px 0 0;font-size:14px}
+.fig q{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-family:var(--serif);font-style:italic;font-size:16px;quotes:"“" "”"}
+.figs.hide-ex .fig q{filter:blur(6px);opacity:.5}
+.figs.hide-ex .fig.show q{filter:none;opacity:1}
+.toggle{font-family:var(--mono);font-size:12px;border:1.5px solid var(--ink);background:#fff;padding:6px 12px;border-radius:999px;cursor:pointer;margin-left:auto}
+.toggle[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+.vs{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);align-items:stretch}
+.vs .mid{display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:28px;color:var(--red)}
+.side{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:18px}
+.side h3{margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:24px}
+.side .k{font-family:var(--mono);font-size:12px;color:var(--blue);letter-spacing:.05em;text-transform:uppercase}
+.side ul{margin:12px 0 0;padding:0;list-style:none}
+.side li{padding:10px 0;border-top:1px dashed var(--line);font-size:14.5px}
+.side li i{font-family:var(--serif);font-size:16px;color:var(--ink)}
+.side li .arrow{display:block;color:var(--ink-soft);margin-top:2px}
+
+/* quiz */
+.quizbar{position:sticky;top:0;z-index:5;background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:10px 16px;display:flex;gap:18px;align-items:center;margin-bottom:18px;font-family:var(--mono);font-size:13px;flex-wrap:wrap}
+.quizbar .score{font-size:20px;font-weight:700;color:var(--blue)}
+.prog{flex:1;min-width:120px;height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog div{height:100%;width:0;background:var(--blue);transition:width .4s}
+.quizbar button{font-family:var(--mono);font-size:12px;background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.filter{display:flex;gap:6px}
+.filter button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.textbase{background:#fff;border-left:5px solid var(--blue);padding:16px 20px;font-family:var(--serif);font-size:17px;font-style:italic;margin-bottom:16px;border-radius:0 6px 6px 0}
+.textbase b{font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--blue);display:block;margin-bottom:6px}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.q{background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column}
+.q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+.qh{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;margin-bottom:8px}
+.qh .lv{padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.lv.f{color:var(--green)} .lv.m{color:#b7791f} .lv.d{color:var(--red)}
+.q .st{margin:0 0 10px;font-size:15px}
+.q .st ul{margin:6px 0 0;padding-left:18px}
+.q u{text-decoration:none;background:var(--blue-soft);color:var(--blue);font-weight:700;padding:0 3px;border-radius:2px}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.opt{text-align:left;font:inherit;font-size:14.5px;background:var(--paper);border:1.5px solid var(--line);border-radius:5px;padding:8px 10px;cursor:pointer;display:flex;gap:10px;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .l{font-family:var(--mono);font-weight:700;color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.ok{background:#e5f6ec;border-color:var(--green)} .opt.ok .l{color:var(--green)}
+.opt.no{background:#fde9e5;border-color:var(--red);text-decoration:line-through} .opt.no .l{color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;padding:10px 12px;border-radius:5px;background:var(--paper2)}
+.q.answered .fb{display:block}
+.fb .ref{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:4px}
+.q.hidden{display:none}
+
+footer{margin-top:50px;padding-top:14px;border-top:3px double var(--ink);font-family:var(--mono);font-size:12px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media (max-width:820px){
+  .hero,.split,.tree,.qs{grid-template-columns:1fr}
+  .cols,.figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gold ol{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr}.vs .mid{padding:6px 0}
+  td:first-child{white-space:normal}
+}
+@media (max-width:520px){.cols,.figs,.branch .items{grid-template-columns:1fr}}
+
+.reveal{opacity:0;transform:translateY(14px);animation:up .6s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background-image:none;font-size:12.5px}
+  .wrap{padding:0;max-width:none}
+  .quizbar,.toggle,nav.toc{display:none}
+  .gold{box-shadow:none;transform:none}
+  .figs.hide-ex .fig q{filter:none;opacity:1}
+  section.topic,.q,.card,.fig,.side,table{break-inside:avoid}
+  .reveal{opacity:1;transform:none;animation:none}
+  .q .fb{display:block}
+  .q .fb::before{content:"Gabarito: " attr(data-ans) " — ";font-weight:700}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top reveal">
+  <div class="brand">Mentoria Educacional Promover<small>Contato: (85) 99262-1003</small></div>
+  <div class="tag">7º Ano · Fundamental II · Gramática</div>
+</header>
+
+<div class="hero">
+  <div class="reveal" style="animation-delay:.08s">
+    <h1>Roteiro de<br>revisão de <em>Gramática</em></h1>
+    <p>Período composto, orações coordenadas, formação de palavras, figuras de linguagem, implícitos e interpretação. Revise os tópicos e depois resolva as 18 questões com correção na hora.</p>
+  </div>
+  <nav class="toc reveal" style="animation-delay:.16s">
+    <a href="#t1"><span>01</span> Período e Orações Coordenadas</a>
+    <a href="#t2"><span>02</span> Formação de Palavras</a>
+    <a href="#t3"><span>03</span> Figuras de Linguagem</a>
+    <a href="#t4"><span>04</span> Pressupostos × Subentendidos</a>
+    <a href="#t5"><span>05</span> Interpretação de Texto</a>
+    <a href="#quiz"><span>✎</span> Questões (18)</a>
+  </nav>
+</div>
+
+<aside class="gold reveal" style="animation-delay:.24s">
+  <h2>Dica de Ouro: o roteiro para não cair em pegadinha</h2>
+  <ol>
+    <li><b>Conte os verbos</b> (ou locuções verbais). 1 verbo = período simples. 2 ou mais = período composto.</li>
+    <li><b>Coordenada</b> tem sentido próprio. Sem conjunção = assindética; com conjunção = sindética. Atenção: o <mark>“e” pode indicar oposição</mark> quando equivale a “mas”.</li>
+    <li><b>1 radical + afixos = derivação.</b> 2 ou mais radicais = composição: perdeu letra/som = aglutinação; não perdeu nada = justaposição.</li>
+    <li><b>Pressuposto</b> vem marcado por uma palavra da frase (“parou de”, “ainda”, “finalmente”). <b>Subentendido</b> é insinuação: depende da situação e o falante pode negar.</li>
+  </ol>
+</aside>
+
+<!-- 1 -->
+<section class="topic" id="t1">
+  <div class="th"><span class="n">1</span><h2>Período Simples, Composto e Orações Coordenadas</h2></div>
+  <div class="cols">
+    <div class="card"><h3>Frase</h3><p>Todo enunciado com sentido completo, <b>com ou sem verbo</b>.</p><span class="ex">Silêncio!</span></div>
+    <div class="card"><h3>Oração</h3><p>Enunciado organizado em torno de <b>um verbo</b> ou locução verbal.</p><span class="ex">Os alunos estudaram.</span></div>
+    <div class="card"><h3>Período</h3><p>Frase estruturada com <b>uma ou mais orações</b>.</p><span class="ex">Estudaram e passaram.</span></div>
+  </div>
+  <div class="split" style="margin-top:16px">
+    <div class="card"><h3>Período Simples <span class="pill">1 verbo</span></h3><p>Uma única oração, chamada oração absoluta.</p><span class="ex">Os alunos <mark>estudaram</mark> para a prova.</span></div>
+    <div class="card"><h3>Período Composto <span class="pill">2+ verbos</span></h3><p>Duas ou mais orações.</p><span class="ex">Os alunos <mark>estudaram</mark> bastante e <mark>conseguiram</mark> boas notas.</span></div>
+  </div>
+
+  <h3 class="sub">Orações coordenadas: independentes entre si (uma não exerce função sintática na outra)</h3>
+  <div class="split">
+    <div class="card"><h3>Assindética</h3><p>Sem conjunção. Ligada só por pausa ou vírgula.</p><span class="ex">Chegou, olhou a sala, sentou-se.</span></div>
+    <div class="card"><h3>Sindética</h3><p>Introduzida por <b>conjunção coordenativa</b>. São 5 tipos, abaixo. Sempre observe o <b>sentido</b> da conjunção na frase.</p></div>
+  </div>
+  <div style="margin-top:16px;overflow-x:auto">
+  <table>
+    <thead><tr><th>Tipo</th><th>Principais conjunções</th><th>Exemplo e valor</th></tr></thead>
+    <tbody>
+      <tr><td>1. Aditiva</td><td><code>e</code><code>nem</code><code>não só... mas também</code><code>mas ainda</code></td><td><i>Leu o livro e fez o resumo.</i><span class="sem">soma, acréscimo</span></td></tr>
+      <tr><td>2. Adversativa</td><td><code>mas</code><code>porém</code><code>contudo</code><code>todavia</code><code>entretanto</code><code>no entanto</code></td><td><i>Treinou muito, porém não venceu.</i><span class="sem">oposição, contraste</span></td></tr>
+      <tr><td>3. Alternativa</td><td><code>ou</code><code>ou... ou</code><code>ora... ora</code><code>quer... quer</code><code>seja... seja</code></td><td><i>Estude agora ou ficará sem tempo.</i><span class="sem">alternância, exclusão</span></td></tr>
+      <tr><td>4. Conclusiva</td><td><code>logo</code><code>portanto</code><code>por isso</code><code>assim</code><code>pois (depois do verbo)</code></td><td><i>Choveu muito, portanto a rua alagou.</i><span class="sem">conclusão lógica</span></td></tr>
+      <tr><td>5. Explicativa</td><td><code>que</code><code>porque</code><code>porquanto</code><code>pois (antes do verbo)</code></td><td><i>Entre logo, pois vai chover.</i><span class="sem">justificativa, motivo</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="trap"><b>Pegadinha do “pois”:</b> antes do verbo = <b>explicativa</b> (“Volte cedo, <mark>pois vai</mark> chover”). Depois do verbo, entre vírgulas = <b>conclusiva</b>, vale “portanto” (“Treinou; <mark>merece, pois,</mark> a vitória”).</div>
+</section>
+
+<!-- 2 -->
+<section class="topic" id="t2">
+  <div class="th"><span class="n">2</span><h2>Formação de Palavras: Derivação e Composição</h2></div>
+  <div class="split" style="margin-bottom:16px">
+    <div class="card"><h3>Primitivas</h3><p>Não vêm de outra palavra da língua.</p><span class="ex">pedra, feliz, flor</span></div>
+    <div class="card"><h3>Derivadas</h3><p>Formadas a partir de uma primitiva.</p><span class="ex">pedreira, infeliz, floricultura</span></div>
+  </div>
+  <div class="tree">
+    <div class="branch">
+      <header><span>DERIVAÇÃO</span><span>1 radical</span></header>
+      <div class="items">
+        <div class="it"><h4>Prefixal</h4><p>Prefixo antes do radical.</p><span class="w">infeliz, refazer, desleal</span></div>
+        <div class="it"><h4>Sufixal</h4><p>Sufixo depois do radical.</p><span class="w">felizmente, livraria, papeleiro</span></div>
+        <div class="it"><h4>Prefixal e sufixal</h4><p>Prefixo e sufixo independentes: <b>tira um e a palavra ainda existe</b>.</p><span class="w">infelizmente, deslealdade</span></div>
+        <div class="it"><h4>Parassintética</h4><p>Prefixo e sufixo <b>ao mesmo tempo</b>: tira um e a palavra não existe.</p><span class="w">entardecer, anoitecer, empobrecer</span></div>
+        <div class="it"><h4>Regressiva</h4><p>Redução da palavra, geralmente verbo → substantivo.</p><span class="w">combater → o combate; chorar → o choro</span></div>
+        <div class="it"><h4>Imprópria</h4><p>Muda a classe gramatical <b>sem mudar a forma</b>.</p><span class="w">O jantar estava ótimo. Falou alto.</span></div>
+      </div>
+    </div>
+    <div class="branch comp">
+      <header><span>COMPOSIÇÃO</span><span>2+ radicais</span></header>
+      <div class="items">
+        <div class="it"><h4>Justaposição</h4><p>Radicais se unem <b>sem perda</b> de letras ou sons.</p><span class="w">guarda-chuva, girassol (gira + sol), passatempo, pé de moleque</span></div>
+        <div class="it"><h4>Aglutinação</h4><p>Radicais se fundem <b>com perda ou alteração</b> de letras/sons.</p><span class="w">planalto (plano + alto), aguardente (água + ardente), vinagre (vinho + acre), fidalgo (filho de algo)</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="trap"><b>Teste rápido:</b> parassintética ou prefixal e sufixal? Tire o prefixo, depois o sufixo. <i>Entardecer</i>: não existem “entarde” nem “tardecer” → <b>parassintética</b>. <i>Deslealdade</i>: existem “desleal” e “lealdade” → <b>prefixal e sufixal</b>. Em <i>girassol</i>, o “ss” é só ajuste de escrita, sem perda de som → justaposição.</div>
+</section>
+
+<!-- 3 -->
+<section class="topic" id="t3">
+  <div class="th"><span class="n">3</span><h2>Figuras de Linguagem</h2><button class="toggle" id="figToggle" aria-pressed="false">Modo treino: esconder exemplos</button></div>
+  <div class="figs" id="figs">
+    <div class="fig"><h3>Comparação</h3><span class="alt">ou símile</span><p>Aproxima dois seres por semelhança com <b>conectivo explícito</b> (como, tal qual, feito, assim como).</p><q>Seus olhos brilham como duas estrelas.</q></div>
+    <div class="fig"><h3>Metáfora</h3><span class="alt">comparação implícita</span><p>Transfere o sentido <b>sem conectivo</b> comparativo.</p><q>Seus olhos são duas estrelas na noite.</q></div>
+    <div class="fig"><h3>Metonímia</h3><span class="alt">substituição por proximidade</span><p>Autor pela obra, marca pelo produto, parte pelo todo, continente pelo conteúdo.</p><q>Lemos Machado de Assis neste bimestre.</q></div>
+    <div class="fig"><h3>Personificação</h3><span class="alt">ou prosopopeia</span><p>Dá ações, sentimentos ou fala humanas a seres inanimados ou animais.</p><q>O vento sussurrava segredos às árvores.</q></div>
+    <div class="fig"><h3>Hipérbole</h3><span class="alt">exagero</span><p>Exagero intencional para enfatizar uma ideia ou emoção.</p><q>Chorei um rio de lágrimas na despedida.</q></div>
+    <div class="fig"><h3>Eufemismo</h3><span class="alt">suavização</span><p>Suaviza uma expressão dura, triste ou desagradável.</p><q>O idoso partiu desta para melhor.</q></div>
+    <div class="fig"><h3>Antítese</h3><span class="alt">opostos</span><p>Aproxima palavras ou ideias de sentidos opostos na mesma frase.</p><q>O amor e o ódio caminham lado a lado.</q></div>
+    <div class="fig"><h3>Ironia</h3><span class="alt">o contrário</span><p>Diz o contrário do que se pensa, com intenção crítica ou de humor.</p><q>Que educação maravilhosa jogar lixo na rua!</q></div>
+    <div class="fig"><h3>Onomatopeia</h3><span class="alt">som</span><p>Reproduz por escrito sons naturais, ruídos ou vozes de animais.</p><q>O relógio fazia tic-tac na sala silenciosa.</q></div>
+  </div>
+  <div class="trap"><b>Comparação × metáfora:</b> tem “como”? É comparação. Não tem? É metáfora. Uma frase pode ter <b>duas figuras ao mesmo tempo</b>: “tardes longas <mark>como</mark> uma eternidade” = comparação + hipérbole.</div>
+</section>
+
+<!-- 4 -->
+<section class="topic" id="t4">
+  <div class="th"><span class="n">4</span><h2>Pressupostos e Subentendidos</h2></div>
+  <p style="margin-top:0">Informações implícitas são sentidos que não estão escritos com todas as palavras, mas que o bom leitor tira do texto.</p>
+  <div class="vs">
+    <div class="side">
+      <span class="k">Marcado na frase · não pode ser negado</span>
+      <h3>Pressuposto</h3>
+      <p style="margin:0;font-size:14.5px">Ideia indiscutível, sempre marcada por uma <b>pista linguística</b>: verbos de mudança de estado, advérbios, adjetivos, orações adjetivas. Negar deixa a frase contraditória.</p>
+      <ul>
+        <li><i>“Carlos <mark>parou de</mark> fumar.”</i><span class="arrow">→ Carlos fumava antes.</span></li>
+        <li><i>“Mariana <mark>ainda</mark> mora em Fortaleza.”</i><span class="arrow">→ Ela já morava lá antes.</span></li>
+        <li><i>“<mark>Até</mark> o diretor aplaudiu a peça.”</i><span class="arrow">→ Outros aplaudiram, e não se esperava que o diretor aplaudisse.</span></li>
+      </ul>
+    </div>
+    <div class="mid">×</div>
+    <div class="side">
+      <span class="k">Depende do contexto · pode ser negado</span>
+      <h3>Subentendido</h3>
+      <p style="margin:0;font-size:14.5px">Insinuação nas entrelinhas que depende da <b>situação</b> e da intenção de quem fala. O falante pode dizer: “eu não disse isso!”.</p>
+      <ul>
+        <li><i>Numa sala gelada: “Nossa, que frio está fazendo aqui!”</i><span class="arrow">→ Pedido para fecharem a janela ou desligarem o ar.</span></li>
+        <li><i>O pai vê o filho no videogame à noite: “Você já terminou a lição de amanhã?”</i><span class="arrow">→ Ordem disfarçada para desligar e ir estudar.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="topic" id="t5">
+  <div class="th"><span class="n">5</span><h2>Estratégias de Interpretação de Texto</h2></div>
+  <div class="cols">
+    <div class="card"><h3>Ideia principal × secundária</h3><p>A principal resume o tema central do texto ou parágrafo. As secundárias trazem exemplos, dados, citações e explicações que sustentam o ponto central.</p></div>
+    <div class="card"><h3>Coesão e referenciação</h3><p>Veja a quem se referem os pronomes (<i>ele, isso, cujo, onde</i>) e os conectivos (<i>portanto, embora, entretanto</i>) para não inverter causa, consequência ou oposição.</p></div>
+    <div class="card"><h3>Extrapolação e redução</h3><p>Não marque alternativas que <b>inventam fatos</b> ausentes do texto, nem as que usam palavras absolutas (<i>sempre, nunca, todos, apenas</i>) para algo que o texto apresentou como parcial.</p></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="topic" id="quiz">
+  <div class="th"><span class="n">✎</span><h2>Questões: teste o que você revisou</h2></div>
+  <div class="quizbar">
+    <span>Acertos <span class="score" id="score">0</span>/<span id="answered">0</span></span>
+    <div class="prog"><div id="bar"></div></div>
+    <div class="filter" id="filter">
+      <button data-f="all" aria-pressed="true">Todas</button>
+      <button data-f="f">Fácil</button>
+      <button data-f="m">Médio</button>
+      <button data-f="d">Difícil</button>
+    </div>
+    <button id="reset">Recomeçar</button>
+  </div>
+  <div class="textbase"><b>TEXTO BASE · QUESTÕES 1 A 3</b>“Na manhã seguinte, o velho relógio da praça voltou a bater as horas com solenidade. Os moradores pararam na calçada, olharam para o alto da torre e sorriram aliviados. Durante meses, a cidade parecia adormecida, pois o silêncio dos ponteiros deixava as tardes longas como uma eternidade. Agora, o som metálico anunciava que o tempo havia despertado.”</div>
+  <div class="qs" id="qs"></div>
+</section>
+
+<footer>
+  <span>Mentoria Educacional Promover · Gramática 7º Ano</span>
+  <span>Aluno(a): ______________________ Turma: ______</span>
+</footer>
+</div>
+
+<script>
+const Q=[
+{lv:"f",st:"De acordo com a leitura global do texto base, o sentimento predominante dos moradores ao ouvir novamente o relógio da praça foi de:",o:["irritação diante do barulho excessivo logo pela manhã.","alívio e alegria pela retomada do movimento e do tempo.","medo de que a torre desabasse sobre a calçada central.","indiferença total em relação ao funcionamento dos ponteiros."],a:1,c:"O texto diz que os moradores “sorriram aliviados” e que o som anunciava que o tempo havia despertado após meses de silêncio.",t:"Tópico 5"},
+{lv:"f",st:"No trecho “o velho relógio da praça <u>voltou a</u> bater as horas”, a expressão destacada permite concluir, como pressuposto indiscutível, que:",o:["o relógio nunca havia funcionado antes daquela manhã.","o relógio já batia as horas anteriormente e havia parado.","todos os moradores compraram relógios de pulso novos.","o prefeito proibiu o conserto da torre durante o inverno."],a:1,c:"A locução “voltou a” é uma pista linguística de pressuposto: a ação já acontecia antes e foi interrompida.",t:"Tópico 4"},
+{lv:"f",st:"Na passagem “deixava as tardes longas como uma eternidade”, o narrador emprega simultaneamente duas figuras de linguagem:",o:["comparação e hipérbole.","ironia e onomatopeia.","antítese e eufemismo.","metonímia e pleonasmo."],a:0,c:"O conectivo “como” marca a comparação; “uma eternidade” é um exagero intencional (hipérbole).",t:"Tópico 3"},
+{lv:"f",st:"Classifique os períodos em Simples (PS) ou Composto (PC):<ul><li>I. “Os estudantes entregaram a redação ontem.”</li><li>II. “A chuva começou cedo, mas o jogo continuou.”</li><li>III. “Todos devem respeitar as regras de convivência.”</li></ul>",o:["PS — PC — PS.","PC — PS — PC.","PS — PS — PC.","PC — PC — PS."],a:0,c:"I: 1 verbo (entregaram) → PS. II: 2 verbos (começou / continuou) → PC. III: 1 locução verbal (devem respeitar) → PS.",t:"Tópico 1"},
+{lv:"f",st:"No período “Chegou à biblioteca, <u>escolheu um romance</u>, sentou-se perto da janela”, a oração destacada classifica-se como coordenada:",o:["sindética aditiva.","sindética conclusiva.","assindética.","sindética explicativa."],a:2,c:"A oração é independente e ligada só por vírgula, sem conjunção: coordenada assindética.",t:"Tópico 1"},
+{lv:"f",st:"As palavras “girassol” (gira + sol) e “planalto” (plano + alto) são formadas por composição, classificando-se, respectivamente, como:",o:["aglutinação e justaposição.","justaposição e aglutinação.","derivação prefixal e sufixal.","parassíntese e regressiva."],a:1,c:"Girassol: só ajuste de escrita (ss), sem perda de som → justaposição. Planalto: perde o “o” de plano → aglutinação.",t:"Tópico 2"},
+{lv:"m",st:"Assinale a alternativa em que a oração coordenada sindética expressa ideia de oposição ou contraste (adversativa):",o:["“Estudou todos os capítulos, <u>portanto acertará a prova</u>.”","“Correu bastante na maratona, <u>todavia não alcançou o pódio</u>.”","“Leve o guarda-chuva, <u>pois o céu está muito nublado</u>.”","“Arrume seu quarto <u>ou não sairá com seus amigos</u>.”"],a:1,c:"“Todavia” equivale a mas/porém: opõe correr bastante a não alcançar o pódio.",t:"Tópico 1"},
+{lv:"m",st:"No período “Não grite nos corredores do hospital, <u>porque</u> os pacientes precisam descansar”, a conjunção destacada introduz uma oração coordenada sindética:",o:["conclusiva.","alternativa.","explicativa.","adversativa."],a:2,c:"“Porque” justifica a ordem dada antes (“Não grite”): coordenada sindética explicativa.",t:"Tópico 1"},
+{lv:"m",st:"Identifique a palavra formada por derivação parassintética (prefixo e sufixo simultâneos; retirar um deles torna a palavra inexistente):",o:["infelizmente.","deslealdade.","anoitecer.","livraria."],a:2,c:"Anoitecer (a + noite + ecer): não existem “anoite” nem “noitecer”, então é parassíntese.",t:"Tópico 2"},
+{lv:"m",st:"Na frase “O <u>cantar</u> dos pássaros alegrou toda a manhã no sítio”, a palavra destacada (originalmente um verbo) passou a funcionar como substantivo precedido de artigo. Esse processo denomina-se derivação:",o:["regressiva.","imprópria.","prefixal.","sufixal."],a:1,c:"A palavra mudou de classe (verbo → substantivo) sem mudar a forma: derivação imprópria.",t:"Tópico 2"},
+{lv:"m",st:"Durante uma visita, o visitante olha o relógio e comenta: “Nossa, já são quase meia-noite e amanhã acordo às cinco!”. Há um subentendido claro, que consiste em:",o:["pedir mais uma xícara de café forte para ficar acordado.","sinalizar educadamente que precisa ir embora dormir.","afirmar que o relógio está atrasado em três horas.","convidar o anfitrião para caminhar na praça de madrugada."],a:1,c:"Ele não pede para sair com todas as palavras, mas o horário e o compromisso cedo deixam subentendido que precisa ir embora.",t:"Tópico 4"},
+{lv:"m",st:"Associe cada frase à figura predominante: (1) Personificação (2) Antítese (3) Metonímia<ul><li>( ) “O bem e o mal disputam espaço nas escolhas humanas.”</li><li>( ) “As ondas do mar beijavam suavemente a areia.”</li><li>( ) “Bebi dois copos de água gelada após a corrida.”</li></ul>",o:["2 − 1 − 3.","1 − 2 − 3.","3 − 1 − 2.","2 − 3 − 1."],a:0,c:"Bem e mal = opostos (2). Ondas “beijavam” = ação humana (1). “Bebi dois copos” = continente pelo conteúdo (3).",t:"Tópico 3"},
+{lv:"d",st:"Embora o “e” seja tradicionalmente aditivo, seu valor depende do contexto. Em qual alternativa o “e” assume valor adversativo (equivalendo a mas/porém)?",o:["“Comprou os ingredientes e preparou um bolo delicioso.”","“Estudou o ano inteiro para o concurso e não foi aprovado.”","“Abriu o caderno e anotou todas as dicas da professora.”","“Viajou para o litoral e aproveitou os dias ensolarados.”"],a:1,c:"O resultado contraria a expectativa (estudou, mas não passou), então o “e” vale “mas”.",t:"Dica de Ouro e Tópico 1"},
+{lv:"d",st:"Observe a posição do “pois”:<ul><li>I. “Volte cedo para casa, pois vai chover forte.”</li><li>II. “Ele treinou com dedicação; merece, pois, a vitória.”</li></ul>As orações com “pois” em I e II são, respectivamente, coordenadas sindéticas:",o:["conclusiva e explicativa.","explicativa e conclusiva.","aditiva e alternativa.","adversativa e explicativa."],a:1,c:"Em I, “pois” vem antes do verbo e explica a ordem (explicativa). Em II, vem depois do verbo, entre vírgulas, valendo “portanto” (conclusiva).",t:"Tópico 1"},
+{lv:"d",st:"Assinale a alternativa em que ambas as palavras são formadas por derivação regressiva (substantivos derivados de verbos):",o:["combate (de combater) e choro (de chorar).","pedreira (de pedra) e ferreiro (de ferro).","vinagre (de vinho + acre) e fidalgo (de filho de algo).","infeliz (de feliz) e refazer (de fazer)."],a:0,c:"Combate e choro surgem da redução das terminações de combater e chorar: derivação regressiva.",t:"Tópico 2"},
+{lv:"d",st:"Sobre pressuposto e subentendido, analise:<ul><li>I. O pressuposto apoia-se em marcas linguísticas explícitas e não pode ser negado sem contradição.</li><li>II. O subentendido depende do contexto e funciona como insinuação.</li><li>III. Em “Pedro ainda não devolveu meu livro”, o pressuposto é que Pedro deveria devolvê-lo antes.</li></ul>Está correto o que se afirma em:",o:["I e II, apenas.","II e III, apenas.","I e III, apenas.","I, II e III."],a:3,c:"As três estão corretas: o pressuposto é marcado na frase (como o “ainda” em III) e o subentendido depende do contexto.",t:"Tópico 4"},
+{lv:"d",st:"Assinale a palavra que tem prefixo e sufixo, mas NÃO é parassintética (é derivação prefixal e sufixal):",o:["emagrecer.","ajoelhar.","deslealdade.","entardecer."],a:2,c:"Deslealdade (des + leal + dade): tirando um afixo, sobram palavras que existem (desleal, lealdade). As outras são parassintéticas.",t:"Tópico 2"},
+{lv:"d",st:"Numa crônica: “Parabéns aos motoristas que estacionam sobre a calçada: vocês transformaram o passeio dos pedestres em uma pista de obstáculos olímpicos!”. Combinam-se duas figuras:",o:["ironia e metáfora.","eufemismo e onomatopeia.","comparação e antítese.","metonímia e pleonasmo."],a:0,c:"O “parabéns” é na verdade crítica (ironia). Chamar a calçada de “pista de obstáculos olímpicos” sem conectivo é metáfora.",t:"Tópico 3"}
+];
+const L="ABCD", lvName={f:"Fácil",m:"Médio",d:"Difícil"};
+const box=document.getElementById("qs");
+let state={};
+function render(){
+  box.innerHTML=Q.map((q,i)=>`<article class="q" data-i="${i}" data-lv="${q.lv}">
+    <div class="qh"><b>Questão ${i+1}</b><span class="lv ${q.lv}">${lvName[q.lv]}</span></div>
+    <div class="st">${q.st}</div>
+    <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">(${L[j]})</span><span>${o}</span></button>`).join("")}</div>
+    <div class="fb" data-ans="(${L[q.a]})"><span class="msg"></span> ${q.c}<span class="ref">Base teórica: ${q.t}</span></div>
+  </article>`).join("");
+}
+function update(){
+  const ans=Object.keys(state).length, ok=Object.values(state).filter(Boolean).length;
+  document.getElementById("score").textContent=ok;
+  document.getElementById("answered").textContent=ans;
+  document.getElementById("bar").style.width=(ans/Q.length*100)+"%";
+}
+box.addEventListener("click",e=>{
+  const b=e.target.closest(".opt"); if(!b) return;
+  const card=b.closest(".q"), i=+card.dataset.i, j=+b.dataset.j, q=Q[i];
+  if(i in state) return;
+  state[i]=j===q.a;
+  card.classList.add("answered",state[i]?"right":"wrong");
+  card.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add("ok");else if(k===j)x.classList.add("no");});
+  card.querySelector(".msg").innerHTML=state[i]?"<b style='color:var(--green)'>Isso! </b>":`<b style='color:var(--red)'>Resposta: (${L[q.a]}). </b>`;
+  update();
+});
+document.getElementById("reset").onclick=()=>{state={};render();applyFilter(cur);update();};
+let cur="all";
+function applyFilter(f){cur=f;document.querySelectorAll(".q").forEach(c=>c.classList.toggle("hidden",f!=="all"&&c.dataset.lv!==f));
+  document.querySelectorAll("#filter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));}
+document.getElementById("filter").onclick=e=>{const b=e.target.closest("button");if(b)applyFilter(b.dataset.f);};
+const figs=document.getElementById("figs"), tg=document.getElementById("figToggle");
+tg.onclick=()=>{const on=tg.getAttribute("aria-pressed")!=="true";tg.setAttribute("aria-pressed",on);figs.classList.toggle("hide-ex",on);
+  tg.textContent=on?"Modo treino: toque no card para ver":"Modo treino: esconder exemplos";figs.querySelectorAll(".fig").forEach(f=>f.classList.remove("show"));};
+figs.onclick=e=>{const f=e.target.closest(".fig");if(f&&figs.classList.contains("hide-ex"))f.classList.toggle("show");};
+render();update();
+</script>
+</body>
+</html>
