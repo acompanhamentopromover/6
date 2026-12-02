@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promover · Gramática 6º Ano</title>
+<style>
+:root{
+  --paper:#fcf7ef; --paper2:#f4ecdd; --ink:#2a1f3d; --ink-soft:#5c5170;
+  --acc:#e0592a; --acc-soft:#fde6db; --teal:#11847a; --teal-soft:#dcf2ef; --hl:#ffd84a; --red:#c8332b; --green:#1f8a55; --amber:#b7791f;
+  --line:#e2d7c4; --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;
+  background-image:radial-gradient(rgba(224,89,42,.12) 1.2px,transparent 1.3px);background-size:22px 22px;}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 22px 90px}
+mark{background:linear-gradient(transparent 45%,var(--hl) 45% 90%,transparent 90%);color:inherit;padding:0 2px}
+
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px double var(--ink);padding-bottom:14px}
+.brand{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+.brand small{display:block;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;margin-top:4px}
+.tag{font-family:var(--mono);font-size:12px;border:1.5px solid var(--ink);padding:4px 10px;border-radius:999px;white-space:nowrap;background:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px;padding:34px 0 26px;align-items:end}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6vw,66px);line-height:.98;margin:0;letter-spacing:-.02em}
+h1 em{font-style:italic;color:var(--acc)}
+.hero p{margin:14px 0 0;color:var(--ink-soft);max-width:46ch}
+nav.toc{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:13px}
+nav.toc a{color:var(--ink);text-decoration:none;display:flex;gap:10px;padding:6px 10px;border-left:3px solid var(--line);transition:.2s;background:rgba(255,255,255,.6)}
+nav.toc a span{color:var(--acc);font-weight:700}
+nav.toc a:hover{border-color:var(--acc);background:var(--acc-soft)}
+
+.gold{background:var(--hl);border:2px solid var(--ink);border-radius:14px;padding:22px 24px;box-shadow:6px 6px 0 var(--ink);transform:rotate(-.4deg);margin:8px 0 46px}
+.gold h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 12px}
+.gold ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;counter-reset:g}
+.gold li{counter-increment:g;padding-left:38px;position:relative;font-size:15px}
+.gold li::before{content:counter(g);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--hl);display:grid;place-items:center;font-family:var(--mono);font-size:13px}
+
+section.topic{margin:0 0 54px}
+.th{display:flex;align-items:baseline;gap:14px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:20px;flex-wrap:wrap}
+.th .n{font-family:var(--serif);font-size:54px;line-height:.8;color:var(--acc);font-style:italic}
+.th h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:0;line-height:1.1;flex:1;min-width:240px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:22px}
+.card .k{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.card p{margin:6px 0 0;font-size:15px}
+.ex{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-family:var(--serif);font-style:italic;font-size:16px}
+.ex small{display:block;font-family:var(--sans);font-style:normal;font-size:13px;color:var(--ink-soft);margin-top:2px}
+.sub{font-family:var(--serif);font-size:21px;margin:28px 0 12px;font-weight:400}
+.trap{margin-top:16px;padding:14px 18px;border:2px dashed var(--red);border-radius:12px;background:#fff6f3;font-size:15px}
+.trap b{color:var(--red)}
+
+/* adverbs */
+.adv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ad{border-radius:12px;padding:14px 16px;border:2px solid var(--ink);background:#fff}
+.ad h4{margin:0 0 8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ad .chips{display:flex;flex-wrap:wrap;gap:5px}
+.ad .chips span{font-size:14px;padding:2px 9px;border-radius:999px;background:var(--paper2)}
+.ad.t{background:var(--acc-soft)} .ad.m{background:var(--teal-soft)} .ad.l{background:#fff3c4} .ad.i{background:#ece5f7}
+.ad .ask{display:block;font-size:13px;color:var(--ink-soft);margin-top:8px;font-style:italic}
+
+/* crase flip */
+.crase{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:start}
+.rules{display:flex;flex-direction:column;gap:10px}
+.rule{background:#fff;border:1.5px solid var(--line);border-left:6px solid var(--teal);border-radius:8px;padding:11px 14px;font-size:15px}
+.rule.no{border-left-color:var(--red)}
+.rule b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--teal)}
+.rule.no b{color:var(--red)}
+.rule i{font-family:var(--serif);font-size:16px}
+.lab{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px 20px}
+.lab h3{margin:0;font-family:var(--serif);font-weight:400;font-size:22px}
+.lab p.hint{margin:4px 0 14px;font-size:14px;color:var(--ink-soft)}
+.flip{width:100%;text-align:left;font:inherit;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;transition:.2s;color:var(--ink)}
+.flip:hover{border-color:var(--teal)}
+.flip .s{font-family:var(--serif);font-size:18px}
+.flip .s .gap{display:inline-block;min-width:34px;border-bottom:2px solid var(--ink);text-align:center;font-weight:700;color:var(--teal)}
+.flip .tap{font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.flip .m{grid-column:1 / -1;font-size:14px;display:none}
+.flip.on{background:#fff;border-color:var(--teal)}
+.flip.on .m{display:block}
+.flip.on.nocr{border-color:var(--red)} .flip.on.nocr .s .gap{color:var(--red)}
+.flip .m b{font-family:var(--mono);font-size:12px}
+
+/* gender */
+.gen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g{background:#fff;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.g header{padding:12px 16px;color:#fff;background:var(--acc)}
+.g.s header{background:var(--teal)} .g.c header{background:var(--ink)}
+.g header h3{margin:0;font-family:var(--serif);font-weight:400;font-size:23px}
+.g header span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.g .body{padding:14px 16px}
+.g .body p{margin:0;font-size:15px}
+.g .key{margin:10px 0;padding:8px 10px;border-radius:8px;background:var(--paper2);font-family:var(--serif);font-size:17px;text-align:center}
+.g .words{display:flex;flex-wrap:wrap;gap:6px}
+.g .words span{font-size:14px;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px}
+
+/* sorter game */
+.sorter{margin-top:18px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px 20px}
+.sorter h3{margin:0;font-family:var(--serif);font-weight:400;font-size:22px}
+.sorter .hint{margin:4px 0 14px;font-size:14px;color:var(--ink-soft)}
+.word{font-family:var(--serif);font-size:30px;text-align:center;padding:14px;border-radius:10px;background:var(--paper2);margin-bottom:12px;transition:.2s}
+.word.ok{background:#e3f4ea}.word.no{background:#fde9e5}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bins button{font:inherit;font-size:14px;font-weight:700;padding:10px;border-radius:10px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
+.bins button:hover{background:var(--hl)}
+.sorter .msg{min-height:22px;margin-top:10px;font-size:14px;text-align:center}
+.sorter .ct{font-family:var(--mono);font-size:12px;color:var(--ink-soft);text-align:center;margin-top:4px}
+
+/* semantics */
+.sem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pair{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--serif);font-size:19px;margin-top:10px;padding:10px;border-radius:8px;background:var(--paper2);flex-wrap:wrap}
+.pair i{font-style:normal;font-family:var(--mono);font-size:14px;color:var(--acc)}
+.sem .card small{display:block;font-size:13px;color:var(--ink-soft);margin-top:6px}
+
+/* quiz */
+.quizbar{position:sticky;top:0;z-index:5;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:10px 16px;display:flex;gap:18px;align-items:center;margin-bottom:18px;font-family:var(--mono);font-size:13px;flex-wrap:wrap}
+.quizbar .score{font-size:20px;font-weight:700;color:var(--acc)}
+.prog{flex:1;min-width:120px;height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog div{height:100%;width:0;background:var(--acc);transition:width .4s}
+.quizbar button{font-family:var(--mono);font-size:12px;background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.filter{display:flex;gap:6px}
+.filter button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.q{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}
+.q.right{border-color:var(--green)} .q.wrong{border-color:var(--red)}
+.qh{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;margin-bottom:8px}
+.qh .lv{padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.lv.f{color:var(--green)} .lv.m{color:var(--amber)} .lv.d{color:var(--red)}
+.q .st{margin:0 0 10px;font-size:15px}
+.q .st ul{margin:6px 0 0;padding-left:18px}
+.q u{text-decoration:none;background:var(--acc-soft);color:var(--acc);font-weight:700;padding:0 3px;border-radius:2px}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.opt{text-align:left;font:inherit;font-size:14.5px;background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;display:flex;gap:10px;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt .l{font-family:var(--mono);font-weight:700;color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{background:#e3f4ea;border-color:var(--green)} .opt.ok .l{color:var(--green)}
+.opt.no{background:#fde9e5;border-color:var(--red);text-decoration:line-through} .opt.no .l{color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;padding:10px 12px;border-radius:8px;background:var(--paper2)}
+.q.answered .fb{display:block}
+.fb .ref{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:4px}
+.q.hidden{display:none}
+
+footer{margin-top:50px;padding-top:14px;border-top:3px double var(--ink);font-family:var(--mono);font-size:12px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media (max-width:860px){
+  .hero,.split,.qs,.crase{grid-template-columns:1fr}
+  .cols,.adv,.sem{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gen{grid-template-columns:1fr}
+  .gold ol{grid-template-columns:1fr}
+}
+@media (max-width:520px){.cols,.adv,.sem,.bins{grid-template-columns:1fr}}
+
+.reveal{opacity:0;transform:translateY(14px);animation:up .6s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background-image:none;font-size:12.5px}
+  .wrap{padding:0;max-width:none}
+  .quizbar,nav.toc,.sorter,.lab .hint,.flip .tap{display:none}
+  .gold{box-shadow:none;transform:none}
+  .flip .m{display:block}
+  section.topic,.q,.card,.g,.ad,.lab,.rule{break-inside:avoid}
+  .reveal{opacity:1;transform:none;animation:none}
+  .q .fb{display:block}
+  .q .fb::before{content:"Gabarito: " attr(data-ans) " — ";font-weight:700}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top reveal">
+  <div class="brand">Mentoria Educacional Promover<small>Contato: (85) 99262-1003</small></div>
+  <div class="tag">6º Ano · Fundamental II · Gramática</div>
+</header>
+
+<div class="hero">
+  <div class="reveal" style="animation-delay:.08s">
+    <h1>Revisão de <em>Gramática</em> do 6º ano</h1>
+    <p>Figuras de linguagem, advérbios, crase, gênero dos substantivos e semântica. Revise os tópicos, treine nos joguinhos e depois resolva as 15 questões com correção na hora.</p>
+  </div>
+  <nav class="toc reveal" style="animation-delay:.16s">
+    <a href="#t1"><span>01</span> Figuras de Linguagem</a>
+    <a href="#t2"><span>02</span> Advérbios e Crase</a>
+    <a href="#t3"><span>03</span> Gênero dos Substantivos</a>
+    <a href="#t4"><span>04</span> Semântica</a>
+    <a href="#quiz"><span>✎</span> Questões (15)</a>
+  </nav>
+</div>
+
+<aside class="gold reveal" style="animation-delay:.24s">
+  <h2>Dica de Ouro: 4 macetes que salvam a prova</h2>
+  <ol>
+    <li><b>Crase:</b> troque a palavra feminina por uma masculina. Apareceu <mark>“ao”</mark>? Então tem crase (à).</li>
+    <li><b>Lugares:</b> “Vou a, volto <b>da</b> → crase há! Vou a, volto <b>de</b> → crase pra quê?”</li>
+    <li><b>Nunca</b> tem crase antes de palavra masculina (a pé, a cavalo). <b>Sempre</b> tem antes de hora exata (às 7h).</li>
+    <li><b>Gênero:</b> é animal? <b>Epiceno</b>. É pessoa e o artigo nunca muda? <b>Sobrecomum</b>. É pessoa e só o artigo muda? <b>Comum de dois</b>.</li>
+  </ol>
+</aside>
+
+<!-- 1 -->
+<section class="topic" id="t1">
+  <div class="th"><span class="n">1</span><h2>Figuras de Linguagem</h2></div>
+  <div class="cols">
+    <div class="card"><span class="k">troca por proximidade</span><h3>Metonímia</h3><p>Troca uma palavra por outra que tem relação próxima com ela: <b>autor pela obra</b>, marca pelo produto, recipiente pelo conteúdo.</p><span class="ex">“Li Machado de Assis nas férias.”<small>= li os livros dele</small></span></div>
+    <div class="card"><span class="k">suaviza</span><h3>Eufemismo</h3><p>Usa uma expressão mais <b>suave</b> para amenizar uma ideia triste, dura ou desagradável.</p><span class="ex">“A empresa vai reduzir seu quadro de funcionários.”<small>= vai demitir</small></span></div>
+    <div class="card"><span class="k">exagera</span><h3>Hipérbole</h3><p>Exagero <b>intencional</b> para dar ênfase ou dramaticidade.</p><span class="ex">“Já te espero por uma eternidade!”<small>= esperou muito tempo</small></span></div>
+    <div class="card"><span class="k">compara sem “como”</span><h3>Metáfora</h3><p>Comparação <b>implícita</b>, sem “como” ou “tal qual”: passa a característica de um ser para outro.</p><span class="ex">“Aquele atleta tem pernas de aço.”<small>= resistentes como o aço</small></span></div>
+  </div>
+  <div class="trap"><b>Não confunda:</b> “Comeu <mark>dois pratos</mark>” é <b>metonímia</b>, porque o prato (recipiente) está no lugar da comida (conteúdo). “Pernas <mark>de aço</mark>” é <b>metáfora</b>, porque passa a dureza do aço para as pernas.</div>
+</section>
+
+<!-- 2 -->
+<section class="topic" id="t2">
+  <div class="th"><span class="n">2</span><h2>Advérbios e Emprego da Crase</h2></div>
+  <p style="margin-top:0">O <b>advérbio</b> é uma palavra <b>invariável</b> (não muda) que modifica o verbo, o adjetivo ou outro advérbio, indicando uma circunstância.</p>
+  <div class="adv">
+    <div class="ad t"><h4>Tempo</h4><div class="chips"><span>cedo</span><span>tarde</span><span>hoje</span><span>amanhã</span><span>ontem</span><span>sempre</span><span>nunca</span></div><span class="ask">Pergunte: quando?</span></div>
+    <div class="ad m"><h4>Modo</h4><div class="chips"><span>calmamente</span><span>bem</span><span>mal</span><span>devagar</span><span>depressa</span></div><span class="ask">Pergunte: como?</span></div>
+    <div class="ad l"><h4>Lugar</h4><div class="chips"><span>longe</span><span>perto</span><span>aqui</span><span>ali</span><span>lá</span><span>dentro</span><span>fora</span></div><span class="ask">Pergunte: onde?</span></div>
+    <div class="ad i"><h4>Intensidade</h4><div class="chips"><span>muito</span><span>bastante</span><span>pouco</span><span>mais</span><span>menos</span><span>demais</span></div><span class="ask">Pergunte: quanto?</span></div>
+  </div>
+
+  <h3 class="sub">Crase: a + a = à</h3>
+  <div class="crase">
+    <div class="rules">
+      <div class="rule"><b>O que é</b>A fusão da preposição <b>a</b> com o artigo feminino <b>a / as</b>. O acento grave ( ` ) marca essa junção.</div>
+      <div class="rule"><b>Troque pelo masculino</b>Se virar <b>ao / aos</b>, tem crase. <i>Iremos à escola → Iremos ao colégio.</i></div>
+      <div class="rule"><b>Horas exatas</b>Sempre têm crase. <i>A professora chegou às 7h.</i></div>
+      <div class="rule"><b>Nomes de lugares</b>Volto <b>da</b> = crase. Volto <b>de</b> = sem crase. <i>Fomos à praia (volto da praia) · Viajaremos a Fortaleza (volto de Fortaleza).</i></div>
+      <div class="rule no"><b>Palavra masculina</b>Nunca tem crase. <i>Os alunos foram a pé.</i></div>
+    </div>
+    <div class="lab">
+      <h3>Laboratório da crase</h3>
+      <p class="hint">Pense: tem crase ou não? Depois toque na frase para ver o teste.</p>
+      <div id="flips"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="topic" id="t3">
+  <div class="th"><span class="n">3</span><h2>Gênero dos Substantivos Uniformes</h2></div>
+  <p style="margin-top:0">São substantivos que têm <b>uma só forma</b> para o masculino e o feminino. A diferença está em como mostramos o gênero.</p>
+  <div class="gen">
+    <div class="g e"><header><span>nomeia animais</span><h3>Epiceno</h3></header><div class="body"><p>Tem um só gênero gramatical. Para diferenciar, usa <b>macho</b> ou <b>fêmea</b>.</p><div class="key">a cobra <b>macho</b> · a cobra <b>fêmea</b></div><div class="words"><span>a cobra</span><span>o jacaré</span><span>a águia</span><span>o tatu</span></div></div></div>
+    <div class="g s"><header><span>nomeia pessoas</span><h3>Sobrecomum</h3></header><div class="body"><p>Tem um <b>artigo fixo</b>, que vale para homens e mulheres.</p><div class="key"><b>a</b> criança (menino ou menina)</div><div class="words"><span>a criança</span><span>a testemunha</span><span>a vítima</span><span>o indivíduo</span><span>o cônjuge</span></div></div></div>
+    <div class="g c"><header><span>nomeia pessoas</span><h3>Comum de dois gêneros</h3></header><div class="body"><p>A palavra é a mesma, mas <b>só o artigo muda</b>.</p><div class="key"><b>o</b> estudante · <b>a</b> estudante</div><div class="words"><span>o/a jornalista</span><span>o/a colega</span><span>o/a estudante</span><span>o/a dentista</span></div></div></div>
+  </div>
+  <div class="sorter">
+    <h3>Jogo: classifique a palavra</h3>
+    <p class="hint">Escolha a categoria certa para cada substantivo.</p>
+    <div class="word" id="word"></div>
+    <div class="bins" id="bins"><button data-c="e">Epiceno</button><button data-c="s">Sobrecomum</button><button data-c="c">Comum de dois</button></div>
+    <div class="msg" id="smsg"></div>
+    <div class="ct" id="sct"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="topic" id="t4">
+  <div class="th"><span class="n">4</span><h2>Semântica: o sentido das palavras</h2></div>
+  <div class="sem">
+    <div class="card"><span class="k">sentido parecido</span><h3>Sinônimos</h3><p>Palavras diferentes com significado semelhante.</p><div class="pair">alegre <i>=</i> feliz</div><div class="pair">calmo <i>=</i> tranquilo</div></div>
+    <div class="card"><span class="k">sentido oposto</span><h3>Antônimos</h3><p>Palavras com significado contrário.</p><div class="pair">calmo <i>≠</i> agitado</div><div class="pair">claro <i>≠</i> escuro</div></div>
+    <div class="card"><span class="k">quase iguais</span><h3>Parônimos</h3><p>Parecidas na escrita e na pronúncia, mas <b>não idênticas</b>, e com sentidos diferentes.</p><div class="pair">discrição <i>×</i> descrição</div><small>discrição = ser discreto · descrição = descrever</small><div class="pair">comprimento <i>×</i> cumprimento</div><small>comprimento = tamanho · cumprimento = saudação</small></div>
+    <div class="card"><span class="k">som ou escrita igual</span><h3>Homônimos</h3><p>Mesma pronúncia (homófonas) ou mesma escrita (homógrafas), com sentidos diferentes.</p><div class="pair">conserto <i>×</i> concerto</div><small>conserto (com S) = reparo · concerto (com C) = show musical</small><div class="pair">acento <i>×</i> assento</div><small>acento = sinal gráfico · assento = lugar de sentar</small></div>
+  </div>
+  <div class="trap"><b>Parônimo ou homônimo?</b> Leia em voz alta. Se o som é <b>exatamente igual</b> (conserto/concerto), é homônimo. Se é só <b>parecido</b> (discrição/descrição), é parônimo.</div>
+</section>
+
+<!-- QUIZ -->
+<section class="topic" id="quiz">
+  <div class="th"><span class="n">✎</span><h2>Questões: teste o que você revisou</h2></div>
+  <div class="quizbar">
+    <span>Acertos <span class="score" id="score">0</span>/<span id="answered">0</span></span>
+    <div class="prog"><div id="bar"></div></div>
+    <div class="filter" id="filter">
+      <button data-f="all" aria-pressed="true">Todas</button>
+      <button data-f="f">Fácil</button>
+      <button data-f="m">Médio</button>
+      <button data-f="d">Difícil</button>
+    </div>
+    <button id="reset">Recomeçar</button>
+  </div>
+  <div class="qs" id="qs"></div>
+</section>
+
+<footer>
+  <span>Mentoria Educacional Promover · Gramática 6º Ano</span>
+  <span>Aluno(a): ______________________ Turma: ______</span>
+</footer>
+</div>
+
+<script>
+/* crase lab */
+const F=[
+ {s:"Iremos ___ escola amanhã.",g:"à",y:1,m:"<b>Teste:</b> Iremos <b>ao</b> colégio → tem crase."},
+ {s:"A aula começa ___ 7h.",g:"às",y:1,m:"<b>Regra:</b> hora exata sempre leva crase."},
+ {s:"Os alunos foram ___ pé.",g:"a",y:0,m:"<b>Regra:</b> “pé” é masculino → nunca tem crase."},
+ {s:"Viajaremos ___ Fortaleza.",g:"a",y:0,m:"<b>Teste:</b> volto <b>de</b> Fortaleza → crase pra quê?"},
+ {s:"Fomos ___ praia no sábado.",g:"à",y:1,m:"<b>Teste:</b> volto <b>da</b> praia → crase há!"},
+ {s:"Entreguei o trabalho ___ diretora.",g:"à",y:1,m:"<b>Teste:</b> Entreguei <b>ao</b> diretor → tem crase."}
+];
+const fl=document.getElementById("flips");
+fl.innerHTML=F.map((f,i)=>`<button class="flip ${f.y?"":"nocr"}" data-i="${i}"><span class="s">${f.s.replace("___",`<span class="gap">?</span>`)}</span><span class="tap">tocar</span><span class="m">${f.y?"✔ Com crase":"✘ Sem crase"} · ${f.m}</span></button>`).join("");
+fl.onclick=e=>{const b=e.target.closest(".flip");if(!b)return;const f=F[+b.dataset.i];b.classList.toggle("on");
+  b.querySelector(".gap").textContent=b.classList.contains("on")?f.g:"?";b.querySelector(".tap").textContent=b.classList.contains("on")?"esconder":"tocar";};
+
+/* gender sorter */
+const W=[["a cobra","e"],["a criança","s"],["o/a jornalista","c"],["o jacaré","e"],["a testemunha","s"],["o/a colega","c"],["a águia","e"],["a vítima","s"],["o/a dentista","c"],["o tatu","e"],["o indivíduo","s"],["o/a estudante","c"],["o cônjuge","s"]];
+const name={e:"epiceno (animal)",s:"sobrecomum (artigo fixo)",c:"comum de dois (só o artigo muda)"};
+let order=[...W].sort(()=>Math.random()-.5),wi=0,hits=0,lock=false;
+const wd=document.getElementById("word"),sm=document.getElementById("smsg"),sc=document.getElementById("sct");
+function showW(){if(wi>=order.length){wd.textContent="🎉 "+hits+"/"+order.length;wd.className="word ok";sm.innerHTML="Fim! <a href='#' id='again'>Jogar de novo</a>";sc.textContent="";
+  document.getElementById("again").onclick=e=>{e.preventDefault();order.sort(()=>Math.random()-.5);wi=0;hits=0;showW();};return;}
+  wd.textContent=order[wi][0];wd.className="word";sm.textContent="";sc.textContent=`Palavra ${wi+1} de ${order.length} · acertos: ${hits}`;lock=false;}
+document.getElementById("bins").onclick=e=>{const b=e.target.closest("button");if(!b||lock||wi>=order.length)return;lock=true;
+  const [w,c]=order[wi];if(b.dataset.c===c){hits++;wd.className="word ok";sm.innerHTML=`<b style="color:var(--green)">Isso!</b> “${w}” é ${name[c]}.`;}
+  else{wd.className="word no";sm.innerHTML=`<b style="color:var(--red)">Quase.</b> “${w}” é ${name[c]}.`;}
+  setTimeout(()=>{wi++;showW();},1300);};
+showW();
+
+/* quiz */
+const Q=[
+{lv:"f",st:"Na frase “Nas férias, <u>li Machado de Assis</u> inteirinho”, o nome do autor substitui os livros que ele escreveu. Esse recurso chama-se:",o:["hipérbole.","eufemismo.","metonímia.","antítese."],a:2,c:"Trocar a obra pelo nome do autor (Machado de Assis) é um exemplo clássico de metonímia.",t:"Tópico 1"},
+{lv:"f",st:"No comunicado “A diretoria anunciou que precisará <u>reduzir seu quadro de colaboradores</u> neste semestre”, a expressão destacada suaviza a ideia de demissão. Esse recurso expressivo chama-se:",o:["metáfora.","eufemismo.","metonímia.","hipérbole."],a:1,c:"Trocar “demitir empregados” pela expressão mais branda “reduzir seu quadro de colaboradores” é eufemismo.",t:"Tópico 1"},
+{lv:"f",st:"Assinale a alternativa em que ocorre uma <b>hipérbole</b> (exagero intencional para enfatizar uma ideia):",o:["“Aquele zagueiro tem pernas de aço durante toda a partida.”","“Já esperei por você na portaria por uma eternidade!”","“O avô descansou em paz após uma longa e bela jornada.”","“Bebemos dois copos bem gelados de suco de laranja.”"],a:1,c:"“Uma eternidade” exagera a demora: hipérbole. Em A há metáfora, em C eufemismo e em D metonímia.",t:"Tópico 1"},
+{lv:"f",st:"Identifique a circunstância expressa pelos advérbios destacados:<ul><li>I. “Os estudantes acordaram <u>cedo</u> para a excursão.”</li><li>II. “A aluna respondeu <u>calmamente</u> à pergunta.”</li><li>III. “O parque ecológico fica <u>longe</u> do centro.”</li></ul>As circunstâncias em I, II e III são, respectivamente:",o:["tempo, modo e lugar.","lugar, tempo e intensidade.","modo, intensidade e tempo.","intensidade, lugar e modo."],a:0,c:"Cedo = tempo (quando?); calmamente = modo (como?); longe = lugar (onde?).",t:"Tópico 2"},
+{lv:"f",st:"Nas frases “O filme foi <u>muito</u> emocionante” e “Ontem choveu <u>bastante</u>”, os advérbios destacados indicam circunstância de:",o:["dúvida.","negação.","intensidade.","afirmação."],a:2,c:"Muito modifica o adjetivo (emocionante) e bastante modifica o verbo (choveu), ambos indicando intensidade.",t:"Tópico 2"},
+{lv:"m",st:"Complete as lacunas: “Amanhã iremos ___ escola, o ônibus chegará ___ 7h e alguns alunos irão ___ pé.”",o:["a — as — à.","à — às — a.","à — as — à.","a — às — a."],a:1,c:"Iremos à escola (ao colégio → crase); às 7h (hora exata → crase); a pé (palavra masculina → sem crase).",t:"Tópico 2"},
+{lv:"m",st:"De acordo com as regras de emprego do acento grave indicativo de crase, assinale a frase <b>CORRETA</b>:",o:["“No próximo feriado, viajaremos à Fortaleza de avião.”","“Entreguei o trabalho escolar à diretora da instituição.”","“Os turistas foram à passeio de barco no domingo.”","“Fomos a praia com toda a família na manhã de sábado.”"],a:1,c:"Entreguei ao diretor → crase confirmada. Em A, volto de Fortaleza (sem crase); em C, passeio é masculino; em D, volto da praia, então faltou a crase.",t:"Tópico 2"},
+{lv:"m",st:"Classifique os substantivos destacados quanto à flexão de gênero:<ul><li>I. “O <u>jacaré</u> nadava lentamente no lago.”</li><li>II. “A <u>testemunha</u> relatou tudo ao juiz.”</li><li>III. “A <u>jornalista</u> entrevistou o atleta.”</li></ul>Os substantivos I, II e III são, respectivamente:",o:["sobrecomum, epiceno e comum de dois gêneros.","comum de dois gêneros, sobrecomum e epiceno.","epiceno, sobrecomum e comum de dois gêneros.","epiceno, comum de dois gêneros e sobrecomum."],a:2,c:"Jacaré é animal (epiceno); testemunha tem sempre o artigo “a” (sobrecomum); jornalista só muda o artigo (comum de dois).",t:"Tópico 3"},
+{lv:"m",st:"Assinale a alternativa em que <b>ambos</b> os substantivos são <b>sobrecomuns</b> (um único gênero gramatical fixo para homens e mulheres):",o:["cobra e colega.","criança e testemunha.","jornalista e jacaré.","colega e estudante."],a:1,c:"A criança e a testemunha mantêm sempre o artigo feminino, mesmo quando se referem a homens ou meninos.",t:"Tópico 3"},
+{lv:"m",st:"O substantivo <b>“colega”</b> (como em “o colega” ou “a colega”) classifica-se como <b>comum de dois gêneros</b> porque:",o:["designa apenas animais selvagens com as palavras macho e fêmea.","exige a troca da terminação da palavra para indicar o feminino.","mantém a mesma forma, diferenciando o gênero apenas pelo artigo.","admite exclusivamente o artigo feminino antes do substantivo."],a:2,c:"Comuns de dois gêneros conservam a mesma forma e mostram o gênero pelo artigo (o colega / a colega).",t:"Tópico 3"},
+{lv:"d",st:"Observe as palavras destacadas:<ul><li>“O detetive agiu com total <u>discrição</u> durante a investigação.”</li><li>“A <u>descrição</u> da paisagem no livro estava muito detalhada.”</li></ul>Palavras parecidas na escrita e na pronúncia, mas com significados diferentes, denominam-se:",o:["antônimos.","sinônimos.","parônimos.","homônimos."],a:2,c:"Discrição (ser discreto) e descrição (descrever) são parecidas, mas não idênticas: parônimos.",t:"Tópico 4"},
+{lv:"d",st:"Complete as lacunas com <b>conserto</b> ou <b>concerto</b>: “Levei meu violão para o _______ na oficina especializada, pois amanhã tocarei no grande _______ da orquestra municipal.”",o:["concerto — conserto.","conserto — concerto.","conserto — conserto.","concerto — concerto."],a:1,c:"Conserto (com S) = reparo na oficina; concerto (com C) = apresentação musical.",t:"Tópico 4"},
+{lv:"d",st:"Associe cada par à relação de sentido: (1) Sinônimos (2) Antônimos (3) Homônimos<ul><li>( ) calmo / agitado</li><li>( ) conserto / concerto</li><li>( ) alegre / feliz</li></ul>A sequência correta, de cima para baixo, é:",o:["1 − 2 − 3.","2 − 1 − 3.","3 − 2 − 1.","2 − 3 − 1."],a:3,c:"Calmo/agitado = opostos (2); conserto/concerto = mesmo som, sentidos diferentes (3); alegre/feliz = parecidos (1).",t:"Tópico 4"},
+{lv:"d",st:"Na frase “Aquele maratonista tem <u>pernas de aço</u>”, a expressão destacada faz uma comparação implícita entre a resistência das pernas e a dureza do metal. Trata-se de uma:",o:["metáfora.","metonímia.","hipérbole.","onomatopeia."],a:0,c:"A comparação é feita sem conectivo (“como”), passando a resistência do aço para as pernas: metáfora.",t:"Tópico 1"},
+{lv:"d",st:"Assinale a alternativa em que <b>todas</b> as palavras são substantivos <b>epicenos</b>:",o:["vítima, criança e estudante.","cobra, jacaré e águia.","colega, jornalista e dentista.","testemunha, indivíduo e cobra."],a:1,c:"Cobra, jacaré e águia são animais com um só gênero gramatical, que usam macho ou fêmea para indicar o sexo.",t:"Tópico 3"}
+];
+const L="ABCD",lvName={f:"Fácil",m:"Médio",d:"Difícil"},box=document.getElementById("qs");
+let state={},cur="all";
+function render(){box.innerHTML=Q.map((q,i)=>`<article class="q" data-i="${i}" data-lv="${q.lv}">
+  <div class="qh"><b>Questão ${i+1}</b><span class="lv ${q.lv}">${lvName[q.lv]}</span></div>
+  <div class="st">${q.st}</div>
+  <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">(${L[j]})</span><span>${o}</span></button>`).join("")}</div>
+  <div class="fb" data-ans="(${L[q.a]})"><span class="msg"></span> ${q.c}<span class="ref">Base teórica: ${q.t}</span></div></article>`).join("");}
+function update(){const a=Object.keys(state).length,ok=Object.values(state).filter(Boolean).length;
+  document.getElementById("score").textContent=ok;document.getElementById("answered").textContent=a;
+  document.getElementById("bar").style.width=(a/Q.length*100)+"%";}
+box.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;
+  const card=b.closest(".q"),i=+card.dataset.i,j=+b.dataset.j,q=Q[i];if(i in state)return;
+  state[i]=j===q.a;card.classList.add("answered",state[i]?"right":"wrong");
+  card.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add("ok");else if(k===j)x.classList.add("no");});
+  card.querySelector(".msg").innerHTML=state[i]?"<b style='color:var(--green)'>Isso! </b>":`<b style='color:var(--red)'>Resposta: (${L[q.a]}). </b>`;update();});
+function applyFilter(f){cur=f;document.querySelectorAll(".q").forEach(c=>c.classList.toggle("hidden",f!=="all"&&c.dataset.lv!==f));
+  document.querySelectorAll("#filter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));}
+document.getElementById("filter").onclick=e=>{const b=e.target.closest("button");if(b)applyFilter(b.dataset.f);};
+document.getElementById("reset").onclick=()=>{state={};render();applyFilter(cur);update();};
+render();update();
+</script>
+</body>
+</html>
