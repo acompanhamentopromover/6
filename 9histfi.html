@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promover · História 9º Ano · Nova República</title>
+<style>
+:root{
+  --paper:#fbf8f1; --paper2:#f2ecdc; --ink:#16261e; --ink-soft:#4b5a52;
+  --acc:#0f6b45; --acc-soft:#e1f1e8; --hl:#ffd84a; --red:#c8432b; --blue:#1f4fd1; --amber:#b7791f;
+  --line:#ddd4bf; --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(15,107,69,.06) 31px 32px);}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 22px 90px}
+mark{background:linear-gradient(transparent 45%,var(--hl) 45% 90%,transparent 90%);color:inherit;padding:0 2px}
+
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px double var(--ink);padding-bottom:14px}
+.brand{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+.brand small{display:block;color:var(--ink-soft);letter-spacing:.06em;text-transform:none;margin-top:4px}
+.tag{font-family:var(--mono);font-size:12px;border:1.5px solid var(--ink);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px;padding:34px 0 26px;align-items:end}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--red);text-transform:uppercase}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6vw,68px);line-height:.98;margin:6px 0 0;letter-spacing:-.02em}
+h1 em{font-style:italic;color:var(--acc)}
+.hero p{margin:14px 0 0;color:var(--ink-soft);max-width:48ch}
+nav.toc{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:13px}
+nav.toc a{color:var(--ink);text-decoration:none;display:flex;gap:10px;padding:6px 10px;border-left:3px solid var(--line);transition:.2s}
+nav.toc a span{color:var(--acc);font-weight:700}
+nav.toc a:hover{border-color:var(--acc);background:var(--acc-soft)}
+
+/* timeline */
+.gold{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:22px 24px;box-shadow:6px 6px 0 var(--ink);margin:8px 0 46px}
+.gold h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 4px}
+.gold .hint{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin:0 0 18px}
+.tl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;position:relative}
+.tl::before{content:"";position:absolute;left:0;right:0;top:56px;height:3px;background:var(--ink)}
+.stop{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.stop .yr{font-family:var(--mono);font-size:11px;color:var(--ink-soft);display:block;height:18px}
+.stop .nm{font-family:var(--serif);font-size:16px;line-height:1.1;display:block;height:30px}
+.stop .dot{display:block;width:18px;height:18px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);margin-top:2px;position:relative;z-index:1;transition:.2s}
+.stop:hover .dot{background:var(--hl)}
+.stop[aria-pressed="true"] .dot{background:var(--acc);border-color:var(--acc);transform:scale(1.25)}
+.stop[aria-pressed="true"] .nm{color:var(--acc)}
+.panel{margin-top:18px;background:var(--hl);border:2px solid var(--ink);border-radius:5px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:baseline}
+.panel .pn{font-family:var(--serif);font-size:26px;grid-row:span 2}
+.panel .pp{font-family:var(--mono);font-size:12px}
+.panel .pk{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.panel .pk span{background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:14px}
+
+section.topic{margin:0 0 54px}
+.th{display:flex;align-items:baseline;gap:14px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:20px;flex-wrap:wrap}
+.th .n{font-family:var(--serif);font-size:54px;line-height:.8;color:var(--acc);font-style:italic}
+.th h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:0;line-height:1.1;flex:1;min-width:240px}
+.th .when{font-family:var(--mono);font-size:12px;color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.card p{margin:0;font-size:15px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.card li{margin-bottom:4px}
+.sub{font-family:var(--serif);font-size:21px;margin:28px 0 12px;font-weight:400}
+.lead{margin:0 0 16px;max-width:75ch}
+
+.rights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.r{background:#fff;border:1.5px solid var(--line);border-top:5px solid var(--acc);border-radius:4px;padding:12px 14px;font-size:14.5px}
+.r b{display:block;font-family:var(--serif);font-size:17px;font-weight:400;margin-bottom:2px}
+.r.vote{border-top-color:var(--blue)}
+.vote-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.vote-box div{padding:14px 16px;background:#fff}
+.vote-box div+div{border-left:2px solid var(--ink);background:var(--acc-soft)}
+.vote-box h4{margin:0 0 4px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.vote-box p{margin:0;font-family:var(--serif);font-size:18px}
+
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}
+.steps.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.step{padding:16px 18px;counter-increment:s;position:relative;border-right:1.5px solid var(--line)}
+.step:last-child{border-right:0}
+.step::before{content:counter(s,decimal-leading-zero);font-family:var(--serif);font-style:italic;font-size:34px;color:var(--acc);line-height:1;display:block;margin-bottom:6px}
+.step h4{margin:0 0 4px;font-size:15px}
+.step p{margin:0;font-size:14px;color:var(--ink-soft)}
+.step.bad{background:#fff4f1}.step.bad::before{color:var(--red)}
+
+.trap{margin-top:16px;padding:14px 18px;border:2px dashed var(--red);border-radius:6px;background:#fff6f3;font-size:15px}
+.trap b{color:var(--red)}
+.quote{font-family:var(--serif);font-style:italic;font-size:20px;border-left:5px solid var(--acc);padding:6px 0 6px 18px;margin:18px 0}
+
+table{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid var(--ink);font-size:15px}
+th{background:var(--ink);color:#fff;text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;font-weight:500}
+td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-family:var(--mono);font-size:13px;color:var(--ink-soft)}
+td.ok{color:var(--acc);font-weight:700} td.no{color:var(--red);font-weight:700}
+
+/* quiz */
+.quizbar{position:sticky;top:0;z-index:5;background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:10px 16px;display:flex;gap:18px;align-items:center;margin-bottom:18px;font-family:var(--mono);font-size:13px;flex-wrap:wrap}
+.quizbar .score{font-size:20px;font-weight:700;color:var(--acc)}
+.prog{flex:1;min-width:120px;height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog div{height:100%;width:0;background:var(--acc);transition:width .4s}
+.quizbar button{font-family:var(--mono);font-size:12px;background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.filter{display:flex;gap:6px}
+.filter button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.q{background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column}
+.q.right{border-color:var(--acc)} .q.wrong{border-color:var(--red)}
+.qh{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;margin-bottom:8px}
+.qh .lv{padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.lv.f{color:var(--acc)} .lv.m{color:var(--amber)} .lv.d{color:var(--red)}
+.q .st{margin:0 0 10px;font-size:15px}
+.q .st ul{margin:6px 0 0;padding-left:18px}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.opt{text-align:left;font:inherit;font-size:14.5px;background:var(--paper);border:1.5px solid var(--line);border-radius:5px;padding:8px 10px;cursor:pointer;display:flex;gap:10px;color:var(--ink);transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt .l{font-family:var(--mono);font-weight:700;color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{background:#e3f4ea;border-color:var(--acc)}
+.opt.no{background:#fde9e5;border-color:var(--red);text-decoration:line-through} .opt.no .l{color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;padding:10px 12px;border-radius:5px;background:var(--paper2)}
+.q.answered .fb{display:block}
+.fb .ref{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:4px}
+.q.hidden{display:none}
+
+footer{margin-top:50px;padding-top:14px;border-top:3px double var(--ink);font-family:var(--mono);font-size:12px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media (max-width:820px){
+  .hero,.split,.qs{grid-template-columns:1fr}
+  .cols,.rights{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps,.steps.three{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1.5px solid var(--line)}
+  .tl{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}
+  .tl::before{display:none}
+}
+@media (max-width:520px){.cols,.rights,.vote-box{grid-template-columns:1fr}.vote-box div+div{border-left:0;border-top:2px solid var(--ink)}}
+
+.reveal{opacity:0;transform:translateY(14px);animation:up .6s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background-image:none;font-size:12.5px}
+  .wrap{padding:0;max-width:none}
+  .quizbar,nav.toc,.gold .hint,.panel{display:none}
+  .gold{box-shadow:none}
+  .printlist{display:block !important}
+  section.topic,.q,.card,.step,table,.gold{break-inside:avoid}
+  .reveal{opacity:1;transform:none;animation:none}
+  .q .fb{display:block}
+  .q .fb::before{content:"Gabarito: " attr(data-ans) " — ";font-weight:700}
+}
+.printlist{display:none;margin-top:14px;font-size:13px}
+.printlist p{margin:0 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top reveal">
+  <div class="brand">Mentoria Educacional Promover<small>Contato: (85) 99262-1003</small></div>
+  <div class="tag">9º Ano · Fundamental II · História</div>
+</header>
+
+<div class="hero">
+  <div class="reveal" style="animation-delay:.08s">
+    <span class="kicker">Capítulo 11 · 1985–2016</span>
+    <h1>A <em>Nova República</em> Brasileira</h1>
+    <p>Das Diretas Já ao impeachment de Dilma: a Constituição Cidadã, os planos econômicos contra a hiperinflação, o neoliberalismo dos anos 1990 e as Jornadas de Junho. Revise e depois resolva as 18 questões.</p>
+  </div>
+  <nav class="toc reveal" style="animation-delay:.16s">
+    <a href="#t1"><span>01</span> Diretas Já e Constituição de 1988</a>
+    <a href="#t2"><span>02</span> Sarney e o Plano Cruzado</a>
+    <a href="#t3"><span>03</span> Collor e os Caras-Pintadas</a>
+    <a href="#t4"><span>04</span> Neoliberalismo nos anos 1990</a>
+    <a href="#t5"><span>05</span> Plano Real e Governo Dilma</a>
+    <a href="#quiz"><span>✎</span> Questões (18)</a>
+  </nav>
+</div>
+
+<aside class="gold reveal" style="animation-delay:.24s">
+  <h2>Dica de Ouro: a linha do tempo que resolve a prova</h2>
+  <p class="hint">Toque em cada marco para ver as palavras-chave que mais caem.</p>
+  <div class="tl" id="tl"></div>
+  <div class="panel" id="panel"></div>
+  <div class="printlist" id="printlist"></div>
+</aside>
+
+<!-- 1 -->
+<section class="topic" id="t1">
+  <div class="th"><span class="n">1</span><h2>Diretas Já e a Constituição Cidadã</h2><span class="when">1983–1988</span></div>
+  <div class="split">
+    <div class="card"><h3>Emenda Dante de Oliveira</h3><p>No fim da Ditadura Militar, o deputado Dante de Oliveira propôs uma emenda para <b>voltar imediatamente as eleições diretas</b> para presidente. Milhões foram às ruas na campanha das <mark>Diretas Já</mark>.</p></div>
+    <div class="card"><h3>A derrota (abril de 1984)</h3><p>A emenda foi <b>rejeitada na Câmara</b> por falta de quórum. Por isso, a eleição de janeiro de 1985 foi <b>indireta, pelo Colégio Eleitoral</b>, e elegeu a chapa de oposição Tancredo Neves (presidente) e José Sarney (vice).</p></div>
+  </div>
+
+  <h3 class="sub">Constituição de 1988, promulgada em 5 de outubro</h3>
+  <p class="lead">Promulgada sob a presidência de <b>Ulysses Guimarães</b>, encerrou de vez a estrutura autoritária da ditadura. Ganhou o apelido de <mark>Constituição Cidadã</mark> pela ampla garantia de direitos sociais, políticos e individuais.</p>
+  <div class="vote-box">
+    <div><h4>Voto obrigatório</h4><p>dos 18 aos 70 anos</p></div>
+    <div><h4>Voto facultativo</h4><p>16 e 17 anos · acima de 70 · <b>analfabetos</b> (conquistaram o direito ao voto)</p></div>
+  </div>
+  <div class="rights">
+    <div class="r vote"><b>Sufrágio universal</b>Voto direto e secreto.</div>
+    <div class="r"><b>Fim da censura</b>A censura foi proibida.</div>
+    <div class="r"><b>Racismo é crime</b>Inafiançável e imprescritível.</div>
+    <div class="r"><b>SUS</b>Saúde gratuita e universal.</div>
+    <div class="r"><b>Direitos trabalhistas</b>Férias com +1/3, 13º salário, seguro-desemprego.</div>
+    <div class="r"><b>Licença-maternidade</b>De 120 dias.</div>
+    <div class="r"><b>Terras demarcadas</b>Indígenas e quilombolas.</div>
+    <div class="r"><b>Constituinte eleita</b>Assembleia Nacional Constituinte (1987–1988).</div>
+  </div>
+  <div class="trap"><b>Pegadinha:</b> os analfabetos <b>já ganharam o direito ao voto em 1988</b>, na própria promulgação. Afirmações que dizem que eles continuaram proibidos de votar estão erradas.</div>
+</section>
+
+<!-- 2 -->
+<section class="topic" id="t2">
+  <div class="th"><span class="n">2</span><h2>Governo José Sarney e o Plano Cruzado</h2><span class="when">1985–1990</span></div>
+  <div class="split">
+    <div class="card"><h3>Início conturbado</h3><p>Tancredo Neves adoeceu na véspera da posse e morreu em abril de 1985. O vice <b>José Sarney</b> assumiu com uma crise herdada do regime militar: dívida externa enorme, recessão e <mark>hiperinflação</mark>.</p></div>
+    <div class="card"><h3>O que o governo fez</h3><ul><li>Restabeleceu as eleições diretas em dois turnos.</li><li>Legalizou partidos antes clandestinos (PCB e PCdoB).</li><li>Convocou a Assembleia Nacional Constituinte (1987–1988).</li><li>Lançou vários planos econômicos contra a alta dos preços.</li></ul></div>
+  </div>
+  <h3 class="sub">O Plano Cruzado (fevereiro de 1986), passo a passo</h3>
+  <div class="steps">
+    <div class="step"><h4>Troca da moeda</h4><p>O Cruzeiro virou <b>Cruzado (Cz$)</b>, com corte de três zeros.</p></div>
+    <div class="step"><h4>Congelamento</h4><p>Preços e salários <b>congelados</b> por um ano. A população fiscalizava os mercados: os “Fiscais do Sarney”.</p></div>
+    <div class="step"><h4>Gatilho salarial</h4><p>Reajuste automático dos salários quando a inflação acumulada chegasse a 20%.</p></div>
+    <div class="step bad"><h4>Colapso</h4><p>O consumo disparou, produtores seguraram mercadorias (<b>falta de produtos e ágio</b>). Após a eleição de novembro de 1986, os preços foram descongelados e a inflação voltou mais forte. Vieram os planos Bresser e Verão.</p></div>
+  </div>
+  <div class="trap"><b>Por que faltou produto?</b> Com preços congelados e mais dinheiro no bolso, todo mundo comprou mais. Os produtores não queriam vender barato, então <b>seguravam a mercadoria</b> ou cobravam um valor ilegal “por fora”, o <b>ágio</b>.</div>
+</section>
+
+<!-- 3 -->
+<section class="topic" id="t3">
+  <div class="th"><span class="n">3</span><h2>Fernando Collor e os Caras-Pintadas</h2><span class="when">1990–1992</span></div>
+  <p class="lead">Em 1989 aconteceu a <b>primeira eleição direta para presidente em 29 anos</b>. Collor (PRN), ex-governador de Alagoas, venceu Lula (PT) no 2º turno por três motivos:</p>
+  <div class="cols">
+    <div class="card"><h3>1 · Discurso moralizador</h3><p>Combate à corrupção como <mark>“Caçador de Marajás”</mark>, prometendo acabar com os altos salários de servidores privilegiados.</p></div>
+    <div class="card"><h3>2 · Imagem de novidade</h3><p>Juventude, modernidade e oposição ao desgastado governo Sarney.</p></div>
+    <div class="card"><h3>3 · Apoio da elite</h3><p>Forte apoio da grande mídia e do empresariado, que temiam um governo de esquerda.</p></div>
+  </div>
+  <h3 class="sub">Do confisco ao impeachment</h3>
+  <div class="steps">
+    <div class="step bad"><h4>Confisco da poupança</h4><p>Março de 1990: o Plano Collor <b>bloqueou por 18 meses</b> depósitos e poupanças acima de 50 mil cruzados novos. Causou recessão, falências e desemprego.</p></div>
+    <div class="step"><h4>A denúncia</h4><p>1992: Pedro Collor, irmão do presidente, denunciou o esquema de corrupção do tesoureiro <b>PC Farias</b>.</p></div>
+    <div class="step"><h4>Caras-Pintadas</h4><p>Estudantes foram às ruas com o rosto pintado de verde e amarelo exigindo o <b>impeachment</b>.</p></div>
+    <div class="step"><h4>Desfecho</h4><p>Setembro: a Câmara abriu o impeachment. Collor <b>renunciou</b> horas antes da condenação no Senado, que seguiu o julgamento e cassou seus direitos políticos por <b>8 anos</b>. <b>Itamar Franco</b> assumiu.</p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="topic" id="t4">
+  <div class="th"><span class="n">4</span><h2>Neoliberalismo: Collor, Itamar e FHC</h2><span class="when">anos 1990</span></div>
+  <p class="quote">Neoliberalismo é a doutrina que defende <b>reduzir a intervenção do Estado na economia</b> (Estado Mínimo), passando atividades para a iniciativa privada e abrindo o mercado à concorrência estrangeira.</p>
+  <div class="cols">
+    <div class="card"><h3>Privatizações</h3><p>Venda de estatais a grupos privados nacionais e estrangeiros.</p><ul><li><b>Collor/Itamar:</b> Usiminas, CSN</li><li><b>FHC:</b> Vale do Rio Doce, sistema Telebrás</li></ul></div>
+    <div class="card"><h3>Abertura comercial</h3><p>Redução dos impostos de importação para facilitar a entrada de produtos estrangeiros. A indústria nacional teve que se modernizar para competir.</p></div>
+    <div class="card"><h3>Controle de gastos</h3><p>Corte de investimentos estatais, criação de agências reguladoras (<b>Anatel, Aneel, ANP</b>) e a <mark>Lei de Responsabilidade Fiscal (2000)</mark>, no governo FHC.</p></div>
+  </div>
+  <div class="trap"><b>Para lembrar:</b> mesmo de grupos políticos diferentes, Collor, Itamar e FHC seguiram <b>a mesma linha econômica</b>: privatizar, abrir o comércio e diminuir o Estado.</div>
+</section>
+
+<!-- 5 -->
+<section class="topic" id="t5">
+  <div class="th"><span class="n">5</span><h2>Itamar, o Plano Real e o Governo Dilma</h2><span class="when">1992–2016</span></div>
+  <p class="lead">Itamar Franco, vice de Collor, montou um governo de ampla coalizão e nomeou o sociólogo <b>Fernando Henrique Cardoso</b> ministro da Fazenda. Em 1994, a equipe lançou o <mark>Plano Real</mark>, que finalmente derrotou a hiperinflação, <b>sem confisco e sem congelamento</b>.</p>
+  <div class="steps three">
+    <div class="step"><h4>Ajuste fiscal</h4><p>Corte de gastos e equilíbrio do orçamento para o governo parar de emitir moeda sem lastro.</p></div>
+    <div class="step"><h4>URV</h4><p><b>Unidade Real de Valor</b>: moeda virtual ligada ao dólar, usada por 4 meses para alinhar preços e salários antes da troca.</p></div>
+    <div class="step"><h4>Real (R$)</h4><p>1º de julho de 1994. Paridade próxima ao dólar e juros altos. A inflação caiu de quase 50% para menos de 2% ao mês. FHC foi eleito em 1994 e reeleito em 1998.</p></div>
+  </div>
+
+  <h3 class="sub">Por que o Real deu certo e os outros não?</h3>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Plano</th><th>Governo</th><th>Método</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td>Cruzado · 1986</td><td>Sarney</td><td>Congelamento de preços e salários</td><td class="no">Desabastecimento, inflação voltou</td></tr>
+      <tr><td>Collor · 1990</td><td>Collor</td><td>Confisco da poupança</td><td class="no">Recessão, falências, desemprego</td></tr>
+      <tr><td>Real · 1994</td><td>Itamar (FHC na Fazenda)</td><td>Ajuste fiscal + URV + nova moeda</td><td class="ok">Fim da hiperinflação</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 class="sub">Governo Dilma Rousseff (2011–2016)</h3>
+  <div class="split">
+    <div class="card"><h3>1º mandato</h3><p><b>Primeira mulher eleita presidente do Brasil</b>, sucedendo Lula. Manteve políticas sociais (Brasil Sem Miséria, Pronatec, Minha Casa Minha Vida), mas enfrentou desaceleração econômica e inflação em alta.</p></div>
+    <div class="card"><h3>Jornadas de Junho de 2013</h3><p>Protestos que começaram contra o <mark>aumento das passagens de ônibus</mark> e cresceram contra a corrupção e os gastos com a Copa, pedindo serviços públicos “padrão FIFA”.</p></div>
+    <div class="card"><h3>Reeleição e crise</h3><p>Reeleita em 2014 numa disputa apertada. Enfrentou grave crise política e fiscal: Operação Lava Jato e a acusação das <b>“pedaladas fiscais”</b>.</p></div>
+    <div class="card"><h3>Impeachment (agosto de 2016)</h3><p>Dilma foi afastada e assumiu o vice <b>Michel Temer</b>.</p></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="topic" id="quiz">
+  <div class="th"><span class="n">✎</span><h2>Questões: teste o que você revisou</h2></div>
+  <div class="quizbar">
+    <span>Acertos <span class="score" id="score">0</span>/<span id="answered">0</span></span>
+    <div class="prog"><div id="bar"></div></div>
+    <div class="filter" id="filter">
+      <button data-f="all" aria-pressed="true">Todas</button>
+      <button data-f="f">Fácil</button>
+      <button data-f="m">Médio</button>
+      <button data-f="d">Difícil</button>
+    </div>
+    <button id="reset">Recomeçar</button>
+  </div>
+  <div class="qs" id="qs"></div>
+</section>
+
+<footer>
+  <span>Mentoria Educacional Promover · História 9º Ano · Capítulo 11</span>
+  <span>Aluno(a): ______________________ Turma: ______</span>
+</footer>
+</div>
+
+<script>
+const T=[
+{n:"Diretas Já",y:"1983–1984",k:["Emenda Dante de Oliveira","eleições diretas imediatas","derrotada no Congresso"]},
+{n:"José Sarney",y:"1985–1990",k:["morte de Tancredo","Constituição Cidadã (1988)","Plano Cruzado","congelamento de preços"]},
+{n:"Collor",y:"1990–1992",k:["1º eleito pelo voto direto","neoliberalismo","confisco da poupança","Caras-Pintadas","impeachment"]},
+{n:"Itamar Franco",y:"1992–1994",k:["assumiu após o impeachment","FHC ministro","URV","Plano Real (fim da hiperinflação)"]},
+{n:"FHC",y:"1995–2002",k:["consolidação do Real","privatizações","abertura econômica","reeleição"]},
+{n:"Lula",y:"2003–2010",k:["programas sociais (Bolsa Família)","crescimento econômico","valorização do salário mínimo"]},
+{n:"Dilma",y:"2011–2016",k:["1ª mulher presidente","Junho de 2013","crise econômica","impeachment em 2016"]}
+];
+const tl=document.getElementById("tl"),panel=document.getElementById("panel");
+tl.innerHTML=T.map((t,i)=>`<button class="stop" data-i="${i}" aria-pressed="false"><span class="yr">${t.y}</span><span class="nm">${t.n}</span><span class="dot"></span></button>`).join("");
+document.getElementById("printlist").innerHTML=T.map(t=>`<p><b>${t.n} (${t.y}):</b> ${t.k.join("; ")}.</p>`).join("");
+function pick(i){tl.querySelectorAll(".stop").forEach((b,k)=>b.setAttribute("aria-pressed",k===i));const t=T[i];
+  panel.innerHTML=`<span class="pn">${t.n}</span><span class="pp">${t.y}</span><div class="pk">${t.k.map(x=>`<span>${x}</span>`).join("")}</div>`;}
+tl.onclick=e=>{const b=e.target.closest(".stop");if(b)pick(+b.dataset.i)};pick(0);
+
+const Q=[
+{lv:"f",st:"Entre 1983 e 1984, milhões de brasileiros participaram da campanha das “Diretas Já”, exigindo eleições presidenciais diretas imediatas por meio da aprovação da:",o:["Lei de Responsabilidade Fiscal.","Emenda Dante de Oliveira.","Constituição Outorgada de 1967.","Lei da Anistia Ampla e Irrestrita."],a:1,c:"As Diretas Já lutavam pela aprovação da Emenda Dante de Oliveira, que restabelecia as eleições diretas para presidente.",t:"Tópico 1"},
+{lv:"f",st:"Promulgada em 5 de outubro de 1988, a atual Constituição ficou conhecida como “Constituição Cidadã” porque:",o:["restabeleceu a censura prévia aos jornais e emissoras de televisão.","restringiu o direito de voto apenas aos proprietários de terras.","ampliou os direitos civis, sociais, trabalhistas e o sufrágio universal.","manteve as eleições presidenciais indiretas pelo Colégio Eleitoral."],a:2,c:"Apelidada por Ulysses Guimarães, a Carta de 1988 consolidou direitos civis, sociais e trabalhistas (13º, férias, SUS) e o sufrágio universal direto.",t:"Tópico 1"},
+{lv:"f",st:"Em 1985, após a morte de Tancredo Neves antes da posse, assumiu a Presidência inaugurando a chamada Nova República:",o:["Fernando Collor de Mello.","José Sarney.","Itamar Franco.","Fernando Henrique Cardoso."],a:1,c:"Com a doença e a morte de Tancredo antes da posse, o vice José Sarney assumiu a presidência.",t:"Tópico 2"},
+{lv:"f",st:"No governo Itamar Franco, o ministro da Fazenda FHC liderou a equipe que criou o Plano Real (1994), cujo principal objetivo foi:",o:["confiscar todas as cadernetas de poupança dos trabalhadores.","controlar a hiperinflação crônica e estabilizar a moeda brasileira.","estatizar todas as empresas privadas de telecomunicações do país.","proibir a importação de qualquer mercadoria estrangeira no Brasil."],a:1,c:"O objetivo central do Plano Real foi acabar com a hiperinflação e estabilizar a moeda.",t:"Tópico 5"},
+{lv:"f",st:"Em 2010, o Brasil elegeu pela primeira vez uma mulher para a Presidência, sucedendo Luiz Inácio Lula da Silva. Trata-se de:",o:["Marina Silva.","Marta Suplicy.","Dilma Rousseff.","Zélia Cardoso de Mello."],a:2,c:"Eleita em 2010 e reeleita em 2014, Dilma Rousseff foi a primeira mulher presidente do Brasil.",t:"Tópico 5"},
+{lv:"f",st:"Em 1992, milhares de jovens saíram às ruas com o rosto pintado de verde e amarelo no movimento dos “Caras-Pintadas”, reivindicando:",o:["o impeachment do presidente Fernando Collor diante das denúncias de corrupção.","a volta imediata do regime militar e o fechamento do Congresso Nacional.","o congelamento geral dos preços dos supermercados pelo Plano Cruzado.","a rejeição da Emenda Dante de Oliveira na Câmara dos Deputados."],a:0,c:"Os Caras-Pintadas exigiam o impeachment de Collor após as denúncias do esquema PC Farias.",t:"Tópico 3"},
+{lv:"m",st:"Apesar da mobilização das Diretas Já, a Emenda Dante de Oliveira não foi aprovada em abril de 1984. Como consequência direta dessa derrota:",o:["o general João Figueiredo permaneceu na presidência até o ano de 1995.","a sucessão presidencial de 1985 ocorreu por eleição indireta no Colégio Eleitoral.","o Brasil adotou o sistema parlamentarista de governo por dez anos seguidos.","os partidos de oposição foram todos dissolvidos e proibidos de concorrer."],a:1,c:"Sem a emenda, a eleição de janeiro de 1985 foi indireta, pelo Colégio Eleitoral, vencida por Tancredo e Sarney.",t:"Tópico 1"},
+{lv:"m",st:"Entre os avanços democráticos da Constituição de 1988 no campo dos direitos políticos, destaca-se:",o:["a concessão do direito ao voto facultativo aos analfabetos e jovens de 16 e 17 anos.","a proibição da criação de sindicatos rurais e urbanos em todo o território nacional.","a extinção do Sistema Único de Saúde (SUS) e da gratuidade do ensino público.","a legalização da pena de morte e da prisão perpétua para crimes políticos."],a:0,c:"A Constituição estendeu o voto facultativo aos analfabetos, aos jovens de 16 e 17 anos e aos maiores de 70.",t:"Tópico 1"},
+{lv:"m",st:"Lançado em fevereiro de 1986 no governo Sarney, o Plano Cruzado foi popular no início, mas entrou em colapso meses depois. Quais foram duas medidas centrais desse plano?",o:["Privatização da Vale do Rio Doce e criação da Unidade Real de Valor (URV).","Troca da moeda para o Cruzado e congelamento geral de preços e salários.","Confisco das contas bancárias e abertura irrestrita às importações asiáticas.","Implantação do Bolsa Família e elevação acelerada dos juros internacionais."],a:1,c:"O Cruzado trocou o Cruzeiro pelo Cruzado e congelou preços e salários, fiscalizados pelos “Fiscais do Sarney”.",t:"Tópico 2"},
+{lv:"m",st:"Nas eleições de 1989, Fernando Collor derrotou Luiz Inácio Lula da Silva no 2º turno. Entre as principais razões da vitória de Collor, destaca-se:",o:["o apoio incondicional dos sindicatos operários e do Partido dos Trabalhadores.","a imagem de jovem modernizador e o discurso moralizador de “caçador de marajás”.","o sucesso econômico do governo Sarney, que havia zerado a inflação em 1989.","a promessa de manter todas as empresas estatais fechadas ao capital estrangeiro."],a:1,c:"Collor explorou o desgaste de Sarney com uma imagem jovem e moderna, o slogan de “caçador de marajás” e o apoio da mídia e do empresariado.",t:"Tópico 3"},
+{lv:"m",st:"Os governos de Collor, Itamar Franco e FHC implantaram políticas de orientação neoliberal no Brasil, caracterizadas principalmente pela:",o:["ampliação do monopólio estatal sobre todos os setores industriais e bancários.","privatização de empresas estatais e abertura comercial ao mercado estrangeiro.","estatização das terras agrícolas e proibição de investimentos multinacionais.","adoção do planejamento econômico centralizado nos moldes soviéticos."],a:1,c:"A agenda neoliberal dos anos 1990 reduziu o papel do Estado: privatização de estatais e abertura às importações.",t:"Tópico 4"},
+{lv:"m",st:"Em junho de 2013, no primeiro mandato de Dilma Rousseff, grandes manifestações tomaram as capitais brasileiras. Esse movimento começou protestando contra:",o:["o confisco da poupança decretado pela ministra Zélia Cardoso de Mello.","o aumento das tarifas do transporte público, ampliando-se para críticas aos serviços e gastos da Copa.","a rejeição da Emenda Dante de Oliveira pelo Colégio Eleitoral em Brasília.","o congelamento de preços imposto pelos chamados “Fiscais do Sarney”."],a:1,c:"As Jornadas de Junho começaram contra o aumento das passagens (Movimento Passe Livre) e cresceram para críticas aos serviços públicos e aos gastos com a Copa.",t:"Tópico 5"},
+{lv:"d",st:"Diferentemente dos planos anteriores (Cruzado e Collor), que fracassaram com congelamento de preços ou confisco bancário, o Plano Real (1994) controlou a hiperinflação de forma duradoura porque:",o:["promoveu um ajuste fiscal prévio e usou a URV para alinhar preços antes da nova moeda.","proibiu o comércio exterior e bloqueou todas as contas correntes por dois anos.","decretou o fechamento das bolsas de valores e tabelou os salários sem reajustes.","substituiu o dólar norte-americano pelo peso argentino nas reservas do Banco Central."],a:0,c:"O Real deu certo pelo ajuste fiscal prévio e pela transição gradual via URV, que alinhou preços e salários antes da nova moeda, sem congelamento nem confisco.",t:"Tópico 5"},
+{lv:"d",st:"Associe cada governo à sua característica: (1) Sarney (2) Collor (3) FHC (4) Dilma<ul><li>( ) Privatização da Telebrás e da Vale; Lei de Responsabilidade Fiscal.</li><li>( ) Hiperinflação, “Fiscais do Sarney” e Constituição de 1988.</li><li>( ) Jornadas de Junho de 2013, crise fiscal e impeachment em 2016.</li><li>( ) Confisco da poupança, esquema PC Farias e renúncia antes do julgamento no Senado.</li></ul>A sequência correta, de cima para baixo, é:",o:["3 − 1 − 4 − 2.","1 − 3 − 2 − 4.","3 − 4 − 1 − 2.","2 − 1 − 4 − 3."],a:0,c:"FHC (3): Telebrás, Vale e LRF. Sarney (1): hiperinflação e Constituição. Dilma (4): Junho de 2013 e impeachment. Collor (2): confisco e PC Farias.",t:"Dica de Ouro e Tópicos 2 a 5"},
+{lv:"d",st:"No fim de 1986, o Plano Cruzado sofreu grave crise de abastecimento: carne, leite e automóveis sumiram das prateleiras ou eram vendidos com cobrança ilegal por fora (ágio). Isso ocorreu porque:",o:["a população deixou de comprar alimentos devido ao corte total dos salários.","o congelamento de preços elevou o consumo enquanto produtores seguravam mercadorias.","o governo importou excesso de produtos agrícolas, falindo todos os supermercados.","a nova moeda Cruzado perdeu todo o seu valor já na primeira semana de circulação."],a:1,c:"Com preços congelados e mais poder de compra, o consumo disparou e produtores e comerciantes passaram a reter mercadorias ou cobrar ágio.",t:"Tópico 2"},
+{lv:"d",st:"Analise as afirmações sobre a transição democrática e a Constituição de 1988:<ul><li>I. Foi elaborada por uma Assembleia Nacional Constituinte eleita democraticamente.</li><li>II. Definiu o racismo como crime inafiançável e imprescritível.</li><li>III. Manteve a proibição do voto para analfabetos até o ano 2000.</li></ul>Está correto o que se afirma apenas em:",o:["I e II.","I e III.","II e III.","I, II e III."],a:0,c:"I e II estão corretas. A III está errada: os analfabetos ganharam o voto facultativo já na promulgação, em 1988.",t:"Tópico 1"},
+{lv:"d",st:"Embora de grupos políticos distintos em vários momentos, os governos de Collor, Itamar e FHC compartilharam uma mesma diretriz econômica nos anos 1990, que consistiu em:",o:["reduzir o tamanho do Estado por meio de privatizações e abertura comercial.","ampliar o protecionismo alfandegário e criar dezenas de novas estatais pesadas.","romper relações comerciais com os Estados Unidos e com o Fundo Monetário Internacional.","substituir o regime democrático representativo por conselhos populares de fábrica."],a:0,c:"Collor, Itamar e FHC deram continuidade à linha neoliberal: privatizações, desregulamentação e abertura comercial.",t:"Tópico 4"},
+{lv:"d",st:"Em setembro de 1992, após a mobilização dos Caras-Pintadas, a Câmara abriu o processo de impeachment. Em dezembro, Fernando Collor renunciou à Presidência. Qual foi o desdobramento institucional imediato?",o:["Novas eleições presidenciais gerais foram convocadas imediatamente em outubro de 1992.","O Senado prosseguiu o julgamento, cassou seus direitos políticos e Itamar Franco assumiu.","Os militares reassumiram o Poder Executivo por meio de um novo Ato Institucional.","Paulo César Farias assumiu interinamente a presidência até o término do mandato."],a:1,c:"Mesmo com a renúncia, o Senado seguiu o julgamento, suspendeu os direitos políticos de Collor por 8 anos e efetivou o vice Itamar Franco.",t:"Tópico 3"}
+];
+const L="ABCD",lvName={f:"Fácil",m:"Médio",d:"Difícil"},box=document.getElementById("qs");
+let state={},cur="all";
+function render(){box.innerHTML=Q.map((q,i)=>`<article class="q" data-i="${i}" data-lv="${q.lv}">
+  <div class="qh"><b>Questão ${i+1}</b><span class="lv ${q.lv}">${lvName[q.lv]}</span></div>
+  <div class="st">${q.st}</div>
+  <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">(${L[j]})</span><span>${o}</span></button>`).join("")}</div>
+  <div class="fb" data-ans="(${L[q.a]})"><span class="msg"></span> ${q.c}<span class="ref">Base teórica: ${q.t}</span></div></article>`).join("");}
+function update(){const a=Object.keys(state).length,ok=Object.values(state).filter(Boolean).length;
+  document.getElementById("score").textContent=ok;document.getElementById("answered").textContent=a;
+  document.getElementById("bar").style.width=(a/Q.length*100)+"%";}
+box.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;
+  const card=b.closest(".q"),i=+card.dataset.i,j=+b.dataset.j,q=Q[i];if(i in state)return;
+  state[i]=j===q.a;card.classList.add("answered",state[i]?"right":"wrong");
+  card.querySelectorAll(".opt").forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add("ok");else if(k===j)x.classList.add("no");});
+  card.querySelector(".msg").innerHTML=state[i]?"<b style='color:var(--acc)'>Isso! </b>":`<b style='color:var(--red)'>Resposta: (${L[q.a]}). </b>`;update();});
+function applyFilter(f){cur=f;document.querySelectorAll(".q").forEach(c=>c.classList.toggle("hidden",f!=="all"&&c.dataset.lv!==f));
+  document.querySelectorAll("#filter button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));}
+document.getElementById("filter").onclick=e=>{const b=e.target.closest("button");if(b)applyFilter(b.dataset.f);};
+document.getElementById("reset").onclick=()=>{state={};render();applyFilter(cur);update();};
+render();update();
+</script>
+</body>
+</html>
